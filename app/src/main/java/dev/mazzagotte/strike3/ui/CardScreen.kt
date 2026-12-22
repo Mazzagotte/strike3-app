@@ -101,12 +101,18 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.sp
 import dev.mazzagotte.strike3.data.Extras
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.material.icons.filled.PhotoCamera
+import dev.mazzagotte.strike3.render.PostRenderer
 import dev.mazzagotte.strike3.render.SpinReel
 import dev.mazzagotte.strike3.render.PackRip
 import dev.mazzagotte.strike3.util.CardSearch
 import kotlinx.coroutines.withContext
 
-private enum class Slot { BACK, CLOSE_UP }
+private enum class Slot(val label: String) { FRONT("front"), BACK("back"), CLOSE_UP("close-up") }
+
+/** A new photo, waiting for you to pick it over the one the card has. */
+private class NewPhoto(val slot: Slot, val uri: Uri, val photo: Bitmap)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -136,7 +142,10 @@ fun CardScreen(
     var chooseFor by remember { mutableStateOf<Slot?>(null) }
     var pendingSlot by remember { mutableStateOf<Slot?>(null) }
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
-    var capturingBack by remember { mutableStateOf(false) }
+    /** The side being photographed with the card guide */
+    var capturing by remember { mutableStateOf<Slot?>(null) }
+    var newPhoto by remember { mutableStateOf<NewPhoto?>(null) }
+    var askPost by remember { mutableStateOf(false) }
     var style by remember { mutableStateOf(Captions.defaultStyle(context)) }
 
     /** Runs an export with a progress overlay and friendly errors. */
@@ -155,19 +164,34 @@ fun CardScreen(
         }
     }
 
+    /** Saves [photo] as the card's front, back or close-up. The one it replaces leaves the app, not the gallery. */
+    suspend fun usePhoto(slot: Slot, uri: Uri, photo: Bitmap) {
+        val c = repo.get(id) ?: return
+        val path = withContext(Dispatchers.IO) { SourceStore.save(context, photo, slot.name.lowercase() + "-" + Media.stamp()) }
+        val old = when (slot) {
+            Slot.FRONT -> {
+                // Post settings stay, but the turn and the cut-out belonged to the old photo
+                val settings = c.editParams?.let { EditParams.fromJson(it).copy(rotation = 0).toJson() }
+                repo.update(c.copy(sourcePath = path, cutoutPath = null, originalUri = uri.toString(), editParams = settings))
+                listOf(c.sourcePath, c.cutoutPath)
+            }
+            Slot.BACK -> { repo.update(c.copy(backPath = path)); listOf(c.backPath) }
+            Slot.CLOSE_UP -> { repo.update(c.copy(closeUpPath = path)); listOf(c.closeUpPath) }
+        }
+        withContext(Dispatchers.IO) { old.forEach { SourceStore.delete(it) } }
+        if (slot == Slot.FRONT && c.postUri != null) askPost = true
+    }
+
     fun setSlotPhoto(uri: Uri, frame: FrameCrop? = null) {
         val slot = pendingSlot ?: return
         pendingSlot = null
         doWork("Adding photo…") { c ->
-            // The back goes through the card guide crop like the front; close-ups stay as shot
-            val bmp = if (slot == Slot.BACK) loadCardPhoto(context, uri, frame)
+            // Front and back go through the card guide crop; close-ups stay as shot
+            val bmp = if (slot != Slot.CLOSE_UP) loadCardPhoto(context, uri, frame)
             else withContext(Dispatchers.IO) { PhotoTools.decode(context, uri) }
-            val path = withContext(Dispatchers.IO) { SourceStore.save(context, bmp, slot.name.lowercase() + "-" + Media.stamp()) }
-            val updated = when (slot) {
-                Slot.BACK -> { SourceStore.delete(c.backPath); c.copy(backPath = path) }
-                Slot.CLOSE_UP -> { SourceStore.delete(c.closeUpPath); c.copy(closeUpPath = path) }
-            }
-            repo.update(updated)
+            val has = when (slot) { Slot.FRONT -> c.sourcePath; Slot.BACK -> c.backPath; Slot.CLOSE_UP -> c.closeUpPath }
+            // Nothing is replaced until you've seen them side by side
+            if (has != null) newPhoto = NewPhoto(slot, uri, bmp) else usePhoto(slot, uri, bmp)
         }
     }
 
@@ -218,7 +242,7 @@ fun CardScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
-                CardViewer(c, onAdjust)
+                CardViewer(c, onAdjust, onReplace = { back -> capturing = if (back) Slot.BACK else Slot.FRONT }, busy = working != null)
                 working?.let {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator()
@@ -381,7 +405,7 @@ fun CardScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SlotTile("Back", c.backPath, Modifier.weight(1f)) { capturingBack = true }
+                    SlotTile("Back", c.backPath, Modifier.weight(1f)) { capturing = Slot.BACK }
                     SlotTile("Close-up", c.closeUpPath, Modifier.weight(1f)) { chooseFor = Slot.CLOSE_UP }
                 }
                 MetalButton(
@@ -444,19 +468,59 @@ fun CardScreen(
         )
     }
 
-    if (capturingBack) {
-        BackHandler { capturingBack = false }
+    capturing?.let { slot ->
+        BackHandler { capturing = null }
         Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
             CaptureScreen(
                 onPhoto = { uri, frame ->
-                    capturingBack = false
-                    pendingSlot = Slot.BACK
+                    capturing = null
+                    pendingSlot = slot
                     setSlotPhoto(uri, frame)
                 },
-                onBack = { capturingBack = false },
-                hint = "Line up the BACK of the card inside the frame. Tap to focus.",
+                onBack = { capturing = null },
+                hint = "Line up the ${slot.label.uppercase()} of the card inside the frame. Tap to focus.",
             )
         }
+    }
+
+    newPhoto?.let { n ->
+        val c = card
+        ReplaceDialog(
+            label = n.slot.label,
+            oldPath = when (n.slot) { Slot.FRONT -> c?.sourcePath; Slot.BACK -> c?.backPath; Slot.CLOSE_UP -> c?.closeUpPath },
+            oldTurn = if (n.slot == Slot.FRONT) EditParams.fromJson(c?.editParams).rotation else 0,
+            photo = n.photo,
+            onUse = {
+                newPhoto = null
+                doWork("Saving photo…") { usePhoto(n.slot, n.uri, n.photo) }
+            },
+            onRetake = {
+                newPhoto = null
+                if (n.slot == Slot.CLOSE_UP) chooseFor = n.slot else capturing = n.slot
+            },
+            onKeep = { newPhoto = null },
+        )
+    }
+
+    if (askPost) {
+        AlertDialog(
+            onDismissRequest = { askPost = false },
+            title = { Text("Update the post too?") },
+            text = { Text("This card's post still shows the old photo. The app can remake it with the new one, using the same look. Anything already on Instagram stays as it is.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    askPost = false
+                    doWork("Updating the post…") { c ->
+                        val bmp = composer.post(c, PostRenderer.H)
+                        val uri = withContext(Dispatchers.IO) { Media.saveJpeg(context, bmp, "strike3-" + Media.stamp()) }
+                        val fresh = repo.get(c.id) ?: return@doWork
+                        repo.update(fresh.copy(postUri = uri.toString()))
+                        fresh.postUri?.let { old -> withContext(Dispatchers.IO) { Media.delete(context, Uri.parse(old)) } }
+                    }
+                }) { Text("Update post") }
+            },
+            dismissButton = { TextButton(onClick = { askPost = false }) { Text("Leave it") } },
+        )
     }
 
     reel?.let { (video, title, caption) ->
@@ -552,6 +616,40 @@ private fun Detail(label: String, value: String, unsure: Boolean = false) {
     }
 }
 
+/** The card's photo now beside the new one. Nothing changes until "Use new" is tapped. */
+@Composable
+private fun ReplaceDialog(label: String, oldPath: String?, oldTurn: Int, photo: Bitmap, onUse: () -> Unit, onRetake: () -> Unit, onKeep: () -> Unit) {
+    AlertDialog(
+        // A tap outside shouldn't throw the new photo away
+        onDismissRequest = onKeep,
+        properties = DialogProperties(dismissOnClickOutside = false),
+        title = { Text("Use the new $label?") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Now")
+                        PhotoImage(oldPath, oldTurn, 700, Modifier.fillMaxWidth().aspectRatio(.7f))
+                    }
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("New", color = Color(0xFFF2C14E))
+                        val shown = remember(photo) { photo.asImageBitmap() }
+                        Image(shown, "New photo", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().aspectRatio(.7f).padding(4.dp))
+                    }
+                }
+                Text("The card's details stay the same.", style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = { TextButton(onClick = onUse) { Text("Use new") } },
+        dismissButton = {
+            Row {
+                TextButton(onClick = onKeep) { Text("Keep old") }
+                TextButton(onClick = onRetake) { Text("Retake") }
+            }
+        },
+    )
+}
+
 /** Which picture the card page is showing. */
 private enum class Side(val label: String) { FRONT("Front"), BACK("Back"), POST("Post") }
 
@@ -560,7 +658,7 @@ private enum class Side(val label: String) { FRONT("Front"), BACK("Back"), POST(
  * (drag to look around while zoomed), double-tap to zoom back out.
  */
 @Composable
-private fun CardViewer(c: Card, onAdjust: (Boolean) -> Unit) {
+private fun CardViewer(c: Card, onAdjust: (Boolean) -> Unit, onReplace: (Boolean) -> Unit, busy: Boolean) {
     val sides = listOfNotNull(
         Side.FRONT.takeIf { c.sourcePath != null },
         Side.BACK.takeIf { c.backPath != null },
@@ -630,9 +728,15 @@ private fun CardViewer(c: Card, onAdjust: (Boolean) -> Unit) {
             SlantTabs(sides, side, { it.label }, Modifier.fillMaxWidth()) { side = it }
         }
         if (side != Side.POST) {
-            TextButton(onClick = { onAdjust(side == Side.BACK) }) {
-                Icon(Icons.Filled.CropRotate, null, modifier = Modifier.size(20.dp))
-                Text("  Straighten or crop")
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = { onAdjust(side == Side.BACK) }, enabled = !busy) {
+                    Icon(Icons.Filled.CropRotate, null, modifier = Modifier.size(20.dp))
+                    Text("  Crop")
+                }
+                TextButton(onClick = { onReplace(side == Side.BACK) }, enabled = !busy) {
+                    Icon(Icons.Filled.PhotoCamera, null, modifier = Modifier.size(20.dp))
+                    Text("  Replace photo")
+                }
             }
         }
         Text(
