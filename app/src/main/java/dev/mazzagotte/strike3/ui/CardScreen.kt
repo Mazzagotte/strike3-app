@@ -127,6 +127,8 @@ fun CardScreen(
     var confirmDelete by remember { mutableStateOf(false) }
     var working by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
+    /** A finished Spin Reel, being watched before it's shared */
+    var reel by remember { mutableStateOf<Uri?>(null) }
     var chooseFor by remember { mutableStateOf<Slot?>(null) }
     var pendingSlot by remember { mutableStateOf<Slot?>(null) }
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
@@ -298,8 +300,7 @@ fun CardScreen(
             SteelButton(
                 onClick = {
                     doWork("Making the Spin Reel…") { card ->
-                        val uri = SpinReel.make(context.applicationContext, card) { done -> working = "Making the Spin Reel… ${(done * 100).toInt()}%" }
-                        Media.shareVideo(context, uri, captionText)
+                        reel = SpinReel.make(context.applicationContext, card) { done -> working = "Making the Spin Reel… ${(done * 100).toInt()}%" }
                     }
                 },
                 enabled = working == null && (c.sourcePath != null || c.postUri != null),
@@ -437,6 +438,20 @@ fun CardScreen(
                 hint = "Line up the BACK of the card inside the frame. Tap to focus.",
             )
         }
+    }
+
+    reel?.let { video ->
+        ReelPreview(
+            video,
+            onInstagram = { Media.shareVideo(context, video, captionText, instagram = true) },
+            onSend = { Media.shareVideo(context, video, captionText, instagram = false) },
+            onDelete = {
+                runCatching { context.contentResolver.delete(video, null, null) }
+                    .onFailure { message = "Couldn't delete the video." }
+                reel = null
+            },
+            onClose = { reel = null },
+        )
     }
 
     message?.let {

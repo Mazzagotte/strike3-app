@@ -71,16 +71,16 @@ object Media {
         return uri
     }
 
-    /** Copies the caption, then opens Instagram with the video (or the share sheet). */
-    fun shareVideo(context: Context, video: Uri, caption: String) {
-        copy(context, caption)
+    /** Opens Instagram with the video and the caption copied, or the share sheet to send it to someone. */
+    fun shareVideo(context: Context, video: Uri, caption: String, instagram: Boolean) {
+        if (instagram) copy(context, caption)
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "video/mp4"
             putExtra(Intent.EXTRA_STREAM, video)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         val ig = Intent(send).setPackage("com.instagram.android")
-        val target = if (ig.resolveActivity(context.packageManager) != null) ig else Intent.createChooser(send, "Share Spin Reel")
+        val target = if (instagram && ig.resolveActivity(context.packageManager) != null) ig else Intent.createChooser(send, "Send Spin Reel")
         context.startActivity(target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 

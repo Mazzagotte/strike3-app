@@ -14,7 +14,7 @@ shoot a card, drop it on the branded post template, log it, and share it to Inst
 - Bottom bar: Cards, Value, + (one card, whole stack, new post), Stats, and Got it? ("Do I have this?"). Sort and view sit in the search box.
 
 **Spin Reel**
-- On a card page: makes a 1080x1920 video of the bars landing and the card spinning to its front, then its back. Saved to `Movies/Strike III` and opened in Instagram. No sound, so add music there. Code: `render/SpinReel.kt`.
+- On a card page: makes a 1080x1920 video of the bars landing and the card spinning to its front, then its back. Saved to `Movies/Strike III` and played in the app first; then Instagram, Send (any app) or delete. No sound, so add music there. Code: `render/SpinReel.kt`.
 
 **Display case**
 - The trophy on a card page puts it in the case (up to nine). Show them off full screen, swipe between them, tap to flip. Arrange trades places.
