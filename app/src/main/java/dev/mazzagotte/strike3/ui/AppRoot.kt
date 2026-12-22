@@ -25,6 +25,10 @@ sealed interface Screen {
     data object Value : Screen
     /** "Do I have this?": photo of a card -> matches in the collection. */
     data object Lookup : Screen
+    /** The + menu: one card, whole stack, new post. */
+    data object Add : Screen
+    data object DisplayCase : Screen
+    data object Chase : Screen
 }
 
 class NavViewModel : ViewModel() {
@@ -52,25 +56,39 @@ fun AppRoot(
     lookup: LookupViewModel = viewModel(),
 ) {
     BackHandler(enabled = nav.canGoBack) { nav.back() }
+    val onTab: (Tab) -> Unit = { tab ->
+        when (tab) {
+            Tab.CARDS -> nav.resetTo(Screen.Collection)
+            Tab.VALUE -> nav.resetTo(Screen.Value)
+            Tab.STATS -> nav.resetTo(Screen.Stats)
+            Tab.GOT_IT -> {
+                lookup.reset()
+                nav.go(Screen.Lookup)
+            }
+        }
+    }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         when (val s = nav.current) {
             Screen.Collection -> CollectionScreen(
-                onNewPost = { nav.go(Screen.Capture()) },
-                onAddCard = { nav.go(Screen.Capture(catalog = true)) },
-                onBatch = {
-                    batch.start()
-                    nav.go(Screen.Batch)
-                },
-                onStats = { nav.go(Screen.Stats) },
-                onValue = { nav.go(Screen.Value) },
+                onTab = onTab,
+                onAdd = { nav.go(Screen.Add) },
+                onDisplayCase = { nav.go(Screen.DisplayCase) },
+                onChase = { nav.go(Screen.Chase) },
                 vm = collection,
                 onOpen = { id, ids -> nav.go(Screen.CardView(id, ids)) },
                 onSettings = { nav.go(Screen.Settings) },
-                onLookup = {
-                    lookup.reset()
-                    nav.go(Screen.Lookup)
-                },
             )
+            Screen.Add -> AddScreen(
+                onOne = { nav.replaceTop(Screen.Capture(catalog = true)) },
+                onStack = {
+                    batch.start()
+                    nav.replaceTop(Screen.Batch)
+                },
+                onPost = { nav.replaceTop(Screen.Capture()) },
+                onBack = nav::back,
+            )
+            Screen.DisplayCase -> DisplayCaseScreen(onOpen = { id -> nav.go(Screen.CardView(id)) }, onBack = nav::back)
+            Screen.Chase -> ChaseScreen(onOpen = { id -> nav.go(Screen.CardView(id)) }, onBack = nav::back)
             is Screen.Capture -> CaptureScreen(
                 onPhoto = { uri, frame ->
                     editor.load(uri, frame)
@@ -104,7 +122,8 @@ fun AppRoot(
                 },
             )
             Screen.Stats -> StatsScreen(
-                onBack = nav::back,
+                onTab = onTab,
+                onAdd = { nav.go(Screen.Add) },
                 onOpen = { id -> nav.go(Screen.CardView(id)) },
                 onFilter = { apply ->
                     collection.clearFilters()
@@ -112,10 +131,11 @@ fun AppRoot(
                     apply(collection)
                     nav.resetTo(Screen.Collection)
                 },
-                onValue = { nav.go(Screen.Value) },
+                onValue = { nav.resetTo(Screen.Value) },
             )
             Screen.Value -> ValueScreen(
-                onBack = nav::back,
+                onTab = onTab,
+                onAdd = { nav.go(Screen.Add) },
                 onOpen = { id, ids -> nav.go(Screen.CardView(id, ids)) },
                 onFilter = { apply ->
                     collection.clearFilters()

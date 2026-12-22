@@ -102,7 +102,7 @@ fun CaptureScreen(
             ) {
                 Text("The camera is used to shoot your cards.", textAlign = TextAlign.Center)
                 Spacer(Modifier.size(16.dp))
-                Button(onClick = { askCamera.launch(Manifest.permission.CAMERA) }) { Text("Allow camera") }
+                MetalButton(onClick = { askCamera.launch(Manifest.permission.CAMERA) }) { Text("Allow camera") }
             }
         }
 

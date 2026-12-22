@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.mazzagotte.strike3.Strike3App
 import dev.mazzagotte.strike3.data.Card
 import dev.mazzagotte.strike3.util.CardSearch
@@ -53,7 +54,8 @@ import java.util.Locale
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatsScreen(
-    onBack: () -> Unit,
+    onTab: (Tab) -> Unit,
+    onAdd: () -> Unit,
     onOpen: (Long) -> Unit,
     onFilter: ((CollectionViewModel) -> Unit) -> Unit,
     onValue: () -> Unit,
@@ -62,13 +64,13 @@ fun StatsScreen(
     val repo = remember { (context.applicationContext as Strike3App).repo }
     val cards by remember { repo.cards() }.collectAsState(initial = emptyList())
 
-    Scaffold(
+    MetalScaffold(
         topBar = {
-            TopAppBar(
+            MetalTopBar(
                 title = { Text("Stats") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
             )
         },
+        bottomBar = { BottomBar(Tab.STATS, onTab, onAdd) },
     ) { pad ->
         Column(
             Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -115,7 +117,7 @@ fun StatsScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Button(onClick = onValue, modifier = Modifier.fillMaxWidth()) { Text("Open the value page") }
+                    MetalButton(onClick = onValue, modifier = Modifier.fillMaxWidth()) { Text("Open the value page") }
                     Text("Most valuable", fontWeight = FontWeight.SemiBold)
                     valued.sortedByDescending { it.valueNumber }.take(5).forEach { c ->
                         Row(
@@ -151,13 +153,9 @@ private fun Tiles(items: List<Pair<String, String>>) {
         items.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { (label, value) ->
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Column(Modifier.padding(12.dp)) {
-                            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    CardFrame(gold = label == "1/1s" && value != "0", Modifier.weight(1f), edge = 1.dp, corner = 10.dp) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
+                            Text(value, style = MaterialTheme.typography.headlineLarge.copy(fontSize = 34.sp, lineHeight = 36.sp))
                             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -192,23 +190,23 @@ private fun Breakdown(
     }
 }
 
+/** Label and amount over a slanted metal bar: gold for the longest, silver for the rest. */
 @Composable
 internal fun BarRow(label: String, amount: String, fraction: Float, onClick: (() -> Unit)?) {
-    Row(
+    Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp))
             .let { if (onClick != null) it.clickable(onClick = onClick) else it }
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(vertical = 5.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(130.dp))
-        Box(Modifier.weight(1f).height(14.dp)) {
-            if (fraction > 0f) Box(
-                Modifier.fillMaxWidth(fraction.coerceIn(0.03f, 1f)).height(14.dp)
-                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(4.dp)),
-            )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(amount, style = MaterialTheme.typography.titleSmall)
         }
-        Text(amount, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(if (amount.length > 4) 72.dp else 32.dp))
+        Box(
+            Modifier.fillMaxWidth(if (fraction > 0f) fraction.coerceIn(0.03f, 1f) else 0f).height(10.dp)
+                .clip(SlantShape).background(if (fraction >= .999f) GoldBrush else SilverBrush),
+        )
     }
 }
 

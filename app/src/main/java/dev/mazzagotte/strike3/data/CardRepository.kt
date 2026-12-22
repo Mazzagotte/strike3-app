@@ -27,6 +27,9 @@ class CardRepository(private val context: Context) {
     private val _backupStatus = MutableStateFlow(DriveBackup.lastStatus(context))
     val backupStatus: StateFlow<String> = _backupStatus
 
+    /** Display case and chase list */
+    val extras = Extras(context) { scheduleBackup() }
+
     fun cards(): Flow<List<Card>> = dao.all()
     fun card(id: Long): Flow<Card?> = dao.byId(id)
     suspend fun get(id: Long): Card? = dao.getById(id)
@@ -174,7 +177,7 @@ class CardRepository(private val context: Context) {
     }
 
     suspend fun backupNow() {
-        val status = DriveBackup.write(context, dao.allNow())
+        val status = DriveBackup.write(context, dao.allNow(), extras)
         _backupStatus.value = status
     }
 }

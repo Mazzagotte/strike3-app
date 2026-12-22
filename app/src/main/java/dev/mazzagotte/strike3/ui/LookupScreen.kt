@@ -49,6 +49,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.mazzagotte.strike3.Strike3App
 import dev.mazzagotte.strike3.data.Card
+import dev.mazzagotte.strike3.data.Wanted
 import dev.mazzagotte.strike3.render.FrameCrop
 import dev.mazzagotte.strike3.render.PhotoTools
 import dev.mazzagotte.strike3.util.CardPrint
@@ -83,11 +84,13 @@ class LookupViewModel(app: Application) : AndroidViewModel(app) {
 
     var matches by mutableStateOf<List<Duplicates.Match>>(emptyList()); private set
     private var all: List<Card> = emptyList()
+    /** Chase list cards this could be, surest first; true = everything asked for agrees. */
+    var wanted by mutableStateOf<List<Pair<Wanted, Boolean>>>(emptyList()); private set
 
     fun reset() {
         photoUri = null; frame = null; preview = null; error = null; busy = null
         player = ""; cardNumber = ""; year = ""; setName = ""; parallel = ""; serial = ""
-        prints = emptyList(); matches = emptyList()
+        prints = emptyList(); matches = emptyList(); wanted = emptyList()
     }
 
     fun check(uri: Uri, crop: FrameCrop?) {
@@ -129,6 +132,7 @@ class LookupViewModel(app: Application) : AndroidViewModel(app) {
     /** Runs the match again (after the player or card # was corrected). */
     fun rematch() {
         val probe = Card(id = -1, player = player.trim(), cardNumber = cardNumber.trim(), year = year, setName = setName, parallel = parallel, serial = serial)
+        wanted = repo.extras.chase.value.mapNotNull { w -> w.matches(probe)?.let { w to it } }.sortedByDescending { it.second }
         viewModelScope.launch {
             matches = withContext(Dispatchers.Default) { Duplicates.matches(probe, all, prints) }
         }
@@ -166,9 +170,9 @@ private fun LookupResults(
     onAdd: (Uri, FrameCrop?) -> Unit,
     onBack: () -> Unit,
 ) {
-    Scaffold(
+    MetalScaffold(
         topBar = {
-            TopAppBar(
+            MetalTopBar(
                 title = { Text("Do I have this?") },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
             )
@@ -190,8 +194,8 @@ private fun LookupResults(
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { vm.reset() }) { Text("Check another") }
-                    vm.photoUri?.let { uri -> OutlinedButton(onClick = { onAdd(uri, vm.frame) }) { Text("Add to collection") } }
+                    MetalButton(onClick = { vm.reset() }) { Text("Check another") }
+                    vm.photoUri?.let { uri -> SteelButton(onClick = { onAdd(uri, vm.frame) }) { Text("Add to collection") } }
                 }
             }
             vm.busy?.let { msg ->
@@ -199,6 +203,15 @@ private fun LookupResults(
             }
             vm.error?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
             if (vm.busy == null && vm.error == null) {
+                items(vm.wanted, key = { "w" + it.first.id }) { (w, sure) ->
+                    CardFrame(gold = true, Modifier.fillMaxWidth(), corner = 10.dp) {
+                        Column(Modifier.padding(14.dp)) {
+                            Text(if (sure) "On your chase list!" else "Could be on your chase list", style = MaterialTheme.typography.titleMedium, color = Color(0xFFF2C14E))
+                            Text(listOf(w.title, w.subtitle).filter { it.isNotBlank() }.joinToString(" · "))
+                            if (w.note.isNotBlank()) Text(w.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
                 if (vm.matches.isEmpty()) {
                     item {
                         Text(

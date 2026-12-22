@@ -160,7 +160,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     val restore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             dialog = try {
-                val cards = withContext(Dispatchers.IO) { DriveBackup.readBackup(context, uri) }
+                val cards = withContext(Dispatchers.IO) { DriveBackup.readBackup(context, uri, repo.extras) }
                 repo.restore(cards)
                 "Restored ${cards.size} cards."
             } catch (e: Exception) {
@@ -169,9 +169,9 @@ fun SettingsScreen(onBack: () -> Unit) {
         }
     }
 
-    Scaffold(
+    MetalScaffold(
         topBar = {
-            TopAppBar(
+            MetalTopBar(
                 title = { Text("Settings") },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
             )
@@ -188,15 +188,15 @@ fun SettingsScreen(onBack: () -> Unit) {
                         "and a spreadsheet you can open in Google Sheets. In the picker, choose Google Drive and a folder.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Button(onClick = { createJson.launch("strike3-backup.json") }, modifier = Modifier.fillMaxWidth()) {
+                MetalButton(onClick = { createJson.launch("strike3-backup.json") }, modifier = Modifier.fillMaxWidth()) {
                     Text(if (setUp) "Change Drive files" else "Set up Drive backup")
                 }
-                OutlinedButton(
+                SteelButton(
                     onClick = { scope.launch { repo.backupNow() } },
                     enabled = setUp,
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Back up now") }
-                OutlinedButton(
+                SteelButton(
                     onClick = { restore.launch(arrayOf("application/json", "application/octet-stream", "*/*")) },
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Restore from backup file") }
@@ -209,7 +209,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                         "photos and fix what it misreads.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Button(onClick = { exportPhotos() }, enabled = zipping == null, modifier = Modifier.fillMaxWidth()) {
+                MetalButton(onClick = { exportPhotos() }, enabled = zipping == null, modifier = Modifier.fillMaxWidth()) {
                     Text(zipping ?: "Export photos for Claude")
                 }
             }
@@ -220,12 +220,12 @@ fun SettingsScreen(onBack: () -> Unit) {
                         "The Excel file goes straight to Downloads › Strike III, with the front and back photos placed in their cells (shown in Excel for Microsoft 365). Share it from there to Drive, email and so on.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Button(
+                MetalButton(
                     onClick = { exportExcel() },
                     enabled = exporting == null,
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(exporting ?: "Export Excel with photos") }
-                OutlinedButton(
+                SteelButton(
                     onClick = { exportCsv.launch("strike3-collection-" + java.time.LocalDate.now() + ".csv") },
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Export CSV (no photos)") }
@@ -235,7 +235,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                         "Photos and posts aren't changed.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                OutlinedButton(
+                SteelButton(
                     onClick = {
                         importCsv.launch(
                             arrayOf(

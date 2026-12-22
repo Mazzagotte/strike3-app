@@ -8,6 +8,20 @@ shoot a card, drop it on the branded post template, log it, and share it to Inst
 **Opening**
 - The III bars land one, two, three, the gold card frame draws, and it flies into the app (about 2.3 seconds, tap to skip). Plays on a fresh start only, and not when the phone's animations are turned off. Code: `ui/Opening.kt`.
 
+**Look**
+- Everything follows the III bars: slanted buttons and filters, silver card holders, and gold for one-of-ones, what's selected and the main button. Shared pieces are in `ui/Metal.kt`.
+- Tilt shine: light slides across the gold frame of a 1/1 as you tilt the phone.
+- Bottom bar: Cards, Value, + (one card, whole stack, new post), Stats, and Got it? ("Do I have this?"). Sort and view sit in the search box.
+
+**Spin Reel**
+- On a card page: makes a 1080x1920 video of the bars landing and the card spinning to its front, then its back. Saved to `Movies/Strike III` and opened in Instagram. No sound, so add music there. Code: `render/SpinReel.kt`.
+
+**Display case**
+- The trophy on a card page puts it in the case (up to nine). Show them off full screen, swipe between them, tap to flip. Arrange trades places.
+
+**Chase list**
+- Cards you're hunting (the target on the Cards screen). Got it? says when the card in front of you is one of them, and the list marks ones you've since logged. The case and the list are in the Drive backup.
+
 **Collection**
 - Search with several words in any order ("judge 2024 chrome auto"). Special words: auto, rc/rookie, relic/patch, numbered, 1/1, posted, and /99 for a print run. Player and team names allow a small typo.
 - Filters: Autos, Rookies, Numbered, 1/1, Posted / Not posted, plus Team, Set and Year lists built from your cards (with counts).

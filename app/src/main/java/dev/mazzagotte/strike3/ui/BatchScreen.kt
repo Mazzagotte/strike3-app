@@ -167,9 +167,9 @@ fun BatchScreen(vm: BatchViewModel, onDone: (added: Int) -> Unit) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (vm.onBack) {
-                    OutlinedButton(onClick = { vm.skipBack() }) { Text("No back, next card", color = Color.White) }
+                    SteelButton(onClick = { vm.skipBack() }) { Text("No back, next card", color = Color.White) }
                 }
-                Button(onClick = finish) { Text("Done") }
+                MetalButton(onClick = finish) { Text("Done") }
             }
         }
     }

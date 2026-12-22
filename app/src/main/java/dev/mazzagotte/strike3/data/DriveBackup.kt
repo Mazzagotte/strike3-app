@@ -45,10 +45,10 @@ object DriveBackup {
         prefs(c).edit().putString(key, uri.toString()).apply()
     }
 
-    fun write(c: Context, cards: List<Card>): String {
+    fun write(c: Context, cards: List<Card>, extras: Extras): String {
         val json = jsonUri(c) ?: return lastStatus(c)
         val status = try {
-            writeText(c, json, toJson(cards).toString(2))
+            writeText(c, json, toJson(cards).also { extras.toBackup(it) }.toString(2))
             csvUri(c)?.let { writeText(c, it, toCsv(cards)) }
             "Backed up ${cards.size} card${if (cards.size == 1) "" else "s"} to Drive · " +
                 DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date())
@@ -74,11 +74,12 @@ object DriveBackup {
         out.use { it.write(bytes); it.flush() }
     }
 
-    fun readBackup(c: Context, uri: Uri): List<Card> {
+    fun readBackup(c: Context, uri: Uri, extras: Extras): List<Card> {
         val text = c.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
             ?: error("Couldn't open that file")
         val root = JSONObject(text)
         val arr = root.getJSONArray("cards")
+        extras.restore(root)
         return (0 until arr.length()).map { i -> fromJson(arr.getJSONObject(i)) }
     }
 

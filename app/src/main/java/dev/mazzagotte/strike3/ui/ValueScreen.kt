@@ -38,7 +38,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.mazzagotte.strike3.Strike3App
 import dev.mazzagotte.strike3.data.Card
+import dev.mazzagotte.strike3.util.CardSearch
 import dev.mazzagotte.strike3.util.money
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.unit.sp
 
 /**
  * What the collection is worth: total, how much is priced, value by player / set / team / year,
@@ -47,7 +50,8 @@ import dev.mazzagotte.strike3.util.money
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ValueScreen(
-    onBack: () -> Unit,
+    onTab: (Tab) -> Unit,
+    onAdd: () -> Unit,
     onOpen: (id: Long, ids: List<Long>) -> Unit,
     onFilter: ((CollectionViewModel) -> Unit) -> Unit,
 ) {
@@ -58,23 +62,22 @@ fun ValueScreen(
     val total = valued.sumOf { it.valueNumber!! }
     val unpriced = cards.size - valued.size
 
-    Scaffold(
+    MetalScaffold(
         topBar = {
-            TopAppBar(
+            MetalTopBar(
                 title = { Text("Collection value") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
             )
         },
+        bottomBar = { BottomBar(Tab.VALUE, onTab, onAdd) },
     ) { pad ->
         Column(
             Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             // Headline
-            Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("TOTAL VALUE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(money(total), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            CardFrame(gold = true, Modifier.fillMaxWidth(), edge = 2.dp, corner = 14.dp) {
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+                    Text(money(total), style = MaterialTheme.typography.displaySmall.copy(brush = SilverBrush))
                     Text(
                         if (cards.isEmpty()) "No cards yet."
                         else "${valued.size} of ${cards.size} cards priced" +
@@ -90,7 +93,7 @@ fun ValueScreen(
                         "$unpriced card${if (unpriced == 1) " has" else "s have"} no value yet, so the real total is higher.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    OutlinedButton(onClick = { onFilter { it.noValue = true } }, modifier = Modifier.fillMaxWidth()) {
+                    SteelButton(onClick = { onFilter { it.noValue = true } }, modifier = Modifier.fillMaxWidth()) {
                         Text("Show the $unpriced unpriced card${if (unpriced == 1) "" else "s"}")
                     }
                     Text(
@@ -139,15 +142,18 @@ private fun ValueRow(rank: Int, c: Card, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("$rank", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(24.dp))
+        Text("$rank", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(24.dp))
+        CardFrame(CardSearch.isOneOfOne(c), Modifier.width(44.dp).aspectRatio(1080f / 1350f), edge = 1.dp, corner = 6.dp) {
+            CardImage(c, 200, Modifier.fillMaxSize(), preferPost = false)
+        }
         Column(Modifier.weight(1f)) {
-            Text(c.title, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(c.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val sub = listOf(c.subtitle, c.serial).filter { it.isNotBlank() }.joinToString(" · ")
             if (sub.isNotBlank()) {
                 Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        Text(money(c.valueNumber!!), fontWeight = FontWeight.SemiBold)
+        Text(money(c.valueNumber!!), style = MaterialTheme.typography.titleSmall.copy(fontSize = 19.sp))
     }
 }
 

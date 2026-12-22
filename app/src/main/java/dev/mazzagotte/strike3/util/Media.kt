@@ -26,6 +26,9 @@ object Media {
     /** White-background photos for selling or trading. */
     const val LISTINGS_DIR = "Pictures/Strike III Listings"
 
+    /** Spin Reels. */
+    const val VIDEOS_DIR = "Movies/Strike III"
+
     fun stamp(): String = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
 
     fun saveJpeg(context: Context, bmp: Bitmap, name: String, dir: String = POSTS_DIR): Uri {
@@ -44,6 +47,41 @@ object Media {
         values.put(MediaStore.Images.Media.IS_PENDING, 0)
         resolver.update(uri, values, null, null)
         return uri
+    }
+
+    /** Moves a finished video into Movies/Strike III, where Google Photos and Instagram can see it. */
+    fun saveVideo(context: Context, file: java.io.File, name: String): Uri {
+        val values = ContentValues().apply {
+            put(MediaStore.Video.Media.DISPLAY_NAME, "$name.mp4")
+            put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+            put(MediaStore.Video.Media.RELATIVE_PATH, VIDEOS_DIR)
+            put(MediaStore.Video.Media.IS_PENDING, 1)
+        }
+        val resolver = context.contentResolver
+        val uri = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values) ?: error("Couldn't create the video file")
+        try {
+            resolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } } ?: error("Couldn't write the video file")
+        } catch (e: Throwable) {
+            runCatching { resolver.delete(uri, null, null) }
+            throw e
+        }
+        values.clear()
+        values.put(MediaStore.Video.Media.IS_PENDING, 0)
+        resolver.update(uri, values, null, null)
+        return uri
+    }
+
+    /** Copies the caption, then opens Instagram with the video (or the share sheet). */
+    fun shareVideo(context: Context, video: Uri, caption: String) {
+        copy(context, caption)
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "video/mp4"
+            putExtra(Intent.EXTRA_STREAM, video)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        val ig = Intent(send).setPackage("com.instagram.android")
+        val target = if (ig.resolveActivity(context.packageManager) != null) ig else Intent.createChooser(send, "Share Spin Reel")
+        context.startActivity(target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     /** Saves a file to Downloads/Strike III (no picker needed) and returns it, ready to open or share. */

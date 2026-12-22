@@ -36,6 +36,11 @@ import androidx.compose.material.icons.filled.LibraryAdd
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.TrackChanges
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.graphics.Color
+import dev.mazzagotte.strike3.util.CardSearch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -88,12 +93,10 @@ private data class Group(val name: String, val cards: List<Card>)
 @Composable
 fun CollectionScreen(
     vm: CollectionViewModel,
-    onNewPost: () -> Unit,
-    onAddCard: () -> Unit,
-    onBatch: () -> Unit,
-    onStats: () -> Unit,
-    onLookup: () -> Unit,
-    onValue: () -> Unit,
+    onTab: (Tab) -> Unit,
+    onAdd: () -> Unit,
+    onDisplayCase: () -> Unit,
+    onChase: () -> Unit,
     /** Opens a card; [ids] is the current results in order, for swiping between cards. */
     onOpen: (id: Long, ids: List<Long>) -> Unit,
     onSettings: () -> Unit,
@@ -113,13 +116,34 @@ fun CollectionScreen(
 
     var sortMenu by remember { mutableStateOf(false) }
     var viewMenu by remember { mutableStateOf(false) }
-    var chooseAdd by remember { mutableStateOf(false) }
 
-    Scaffold(
+    MetalScaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("STRIKE III", fontWeight = FontWeight.Bold, letterSpacing = 3.sp) },
+            MetalTopBar(
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        BarsMark(Modifier.size(32.dp))
+                        Text("Strike III")
+                    }
+                },
                 actions = {
+                    IconButton(onClick = onDisplayCase) { Icon(Icons.Filled.EmojiEvents, "Display case") }
+                    IconButton(onClick = onChase) { Icon(Icons.Filled.TrackChanges, "Chase list") }
+                    IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, "Settings") }
+                },
+            )
+        },
+        bottomBar = { BottomBar(Tab.CARDS, onTab, onAdd) },
+    ) { pad ->
+        Column(Modifier.padding(pad).fillMaxSize()) {
+            OutlinedTextField(
+                value = vm.query,
+                onValueChange = { vm.query = it },
+                placeholder = { Text("Search: judge 2024 auto /99…") },
+                leadingIcon = { Icon(Icons.Filled.Search, null) },
+                trailingIcon = {
+                    Row {
+                    if (vm.query.isNotEmpty()) IconButton(onClick = { vm.query = "" }) { Icon(Icons.Filled.Close, "Clear search") }
                     Box {
                         IconButton(onClick = { sortMenu = true }) { Icon(Icons.AutoMirrored.Filled.Sort, "Sort") }
                         DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
@@ -155,51 +179,12 @@ fun CollectionScreen(
                             )
                         }
                     }
-                    IconButton(onClick = onLookup) { Icon(Icons.Filled.ImageSearch, "Do I have this?") }
-                    IconButton(onClick = onValue) { Icon(Icons.Filled.Paid, "Collection value") }
-                    IconButton(onClick = onStats) { Icon(Icons.Filled.BarChart, "Stats") }
-                    IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, "Settings") }
+                    }
                 },
-            )
-        },
-        floatingActionButton = {
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                // Catalog only: front and back photos plus details, make the post later
-                ExtendedFloatingActionButton(
-                    onClick = { chooseAdd = true },
-                    icon = { Icon(Icons.Filled.LibraryAdd, null) },
-                    text = { Text("Add card") },
-                )
-                ExtendedFloatingActionButton(
-                    onClick = onNewPost,
-                    icon = { Icon(Icons.Filled.PhotoCamera, null) },
-                    text = { Text("New post") },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                )
-            }
-        },
-    ) { pad ->
-        if (chooseAdd) {
-            AlertDialog(
-                onDismissRequest = { chooseAdd = false },
-                title = { Text("Add cards") },
-                text = {
-                    Text("One card: front, back, then check the details before saving.\n\nBatch: shoot front, back, next card for a whole stack. Each is read and saved as you go, and you finish the details later from the Needs details filter.")
-                },
-                confirmButton = { TextButton(onClick = { chooseAdd = false; onBatch() }) { Text("Batch") } },
-                dismissButton = { TextButton(onClick = { chooseAdd = false; onAddCard() }) { Text("One card") } },
-            )
-        }
-        Column(Modifier.padding(pad).fillMaxSize()) {
-            OutlinedTextField(
-                value = vm.query,
-                onValueChange = { vm.query = it },
-                placeholder = { Text("Search: judge 2024 auto /99…") },
-                leadingIcon = { Icon(Icons.Filled.Search, null) },
-                trailingIcon = {
-                    if (vm.query.isNotEmpty()) IconButton(onClick = { vm.query = "" }) { Icon(Icons.Filled.Close, "Clear search") }
-                },
+                shape = RoundedCornerShape(10.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedContainerColor = Ink, focusedContainerColor = Ink, unfocusedBorderColor = Color(0xFF343941),
+                ),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             )
@@ -209,7 +194,7 @@ fun CollectionScreen(
             when {
                 cards.isEmpty() -> Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
                     Text(
-                        "No cards yet. Tap Add card to catalog a card (front and back), or New post to make an Instagram post.",
+                        "No cards yet. Tap + to add a card or make an Instagram post.",
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -229,7 +214,7 @@ fun CollectionScreen(
                             GridLayout.LIST -> 1
                         },
                     ),
-                    contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 168.dp),
+                    contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 24.dp),
                     horizontalArrangement = Arrangement.spacedBy(if (vm.layout == GridLayout.THREE) 8.dp else 12.dp),
                     verticalArrangement = Arrangement.spacedBy(if (vm.layout == GridLayout.LIST) 8.dp else 16.dp),
                 ) {
@@ -263,29 +248,29 @@ fun CollectionScreen(
 @Composable
 private fun FilterRow(vm: CollectionViewModel, cards: List<Card>) {
     Row(
-        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (vm.anyFilter) {
             TextButton(onClick = { vm.clearFilters() }) { Text("Clear") }
         }
         if (vm.noValue) {
-            FilterChip(selected = true, onClick = { vm.noValue = false }, label = { Text("No value") })
+            SlantChip(selected = true, onClick = { vm.noValue = false }, label = { Text("No value") })
         }
         val toReview = cards.count { it.needsReview }
         if (toReview > 0 || vm.needsReview) {
-            FilterChip(selected = vm.needsReview, onClick = { vm.needsReview = !vm.needsReview }, label = { Text("Needs details ($toReview)") })
+            SlantChip(selected = vm.needsReview, onClick = { vm.needsReview = !vm.needsReview }, label = { Text("Needs details ($toReview)") })
         }
-        FilterChip(selected = vm.autos, onClick = { vm.autos = !vm.autos }, label = { Text("Autos") })
-        FilterChip(selected = vm.rookies, onClick = { vm.rookies = !vm.rookies }, label = { Text("Rookies") })
-        FilterChip(selected = vm.numbered, onClick = { vm.numbered = !vm.numbered }, label = { Text("Numbered") })
-        FilterChip(selected = vm.oneOfOnes, onClick = { vm.oneOfOnes = !vm.oneOfOnes }, label = { Text("1/1") })
+        SlantChip(selected = vm.autos, onClick = { vm.autos = !vm.autos }, label = { Text("Autos") })
+        SlantChip(selected = vm.rookies, onClick = { vm.rookies = !vm.rookies }, label = { Text("Rookies") })
+        SlantChip(selected = vm.numbered, onClick = { vm.numbered = !vm.numbered }, label = { Text("Numbered") })
+        SlantChip(selected = vm.oneOfOnes, onClick = { vm.oneOfOnes = !vm.oneOfOnes }, label = { Text("1/1") })
         PickChip("Team", vm.team, cards.map { it.team }) { vm.team = it }
         PickChip("Set", vm.set, cards.map { it.setName }) { vm.set = it }
         PickChip("Year", vm.year, cards.map { it.year }, newestFirst = true) { vm.year = it }
-        FilterChip(selected = vm.posted == true, onClick = { vm.posted = if (vm.posted == true) null else true }, label = { Text("Posted") })
-        FilterChip(selected = vm.posted == false, onClick = { vm.posted = if (vm.posted == false) null else false }, label = { Text("Not posted") })
+        SlantChip(selected = vm.posted == true, onClick = { vm.posted = if (vm.posted == true) null else true }, label = { Text("Posted") })
+        SlantChip(selected = vm.posted == false, onClick = { vm.posted = if (vm.posted == false) null else false }, label = { Text("Not posted") })
     }
 }
 
@@ -298,7 +283,7 @@ private fun PickChip(label: String, selected: String?, values: List<String>, new
         .map { (_, same) -> same.first() to same.size }
         .let { list -> if (newestFirst) list.sortedByDescending { it.first } else list.sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first }) }
     Box {
-        FilterChip(
+        SlantChip(
             selected = selected != null,
             onClick = { open = true },
             label = { Text(selected ?: label) },
@@ -325,37 +310,35 @@ private fun PickChip(label: String, selected: String?, values: List<String>, new
 private fun SummaryLine(shown: List<Card>) {
     val players = shown.map { it.player.trim().lowercase() }.filter { it.isNotEmpty() }.distinct().size
     val parts = listOfNotNull(
-        "${shown.size} card${if (shown.size == 1) "" else "s"}",
         "$players player${if (players == 1) "" else "s"}".takeIf { players > 0 },
         shown.count { it.isAuto }.takeIf { it > 0 }?.let { "$it auto${if (it == 1) "" else "s"}" },
         shown.count { it.serial.isNotBlank() }.takeIf { it > 0 }?.let { "$it numbered" },
         shown.mapNotNull { it.valueNumber }.takeIf { it.isNotEmpty() }?.let { money(it.sum()) },
     )
-    Text(
-        parts.joinToString(" · "),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp),
-    )
+    Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("${shown.size} card${if (shown.size == 1) "" else "s"}", style = MaterialTheme.typography.titleMedium, color = Silver)
+        Text(
+            parts.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.End, modifier = Modifier.weight(1f),
+        )
+    }
 }
 
 @Composable
 private fun CardTile(card: Card, showPost: Boolean, compact: Boolean, onClick: () -> Unit) {
     Column(Modifier.clickable(onClick = onClick)) {
-        CardImage(
-            card = card,
-            maxSide = if (compact) 360 else 500,
-            preferPost = showPost,
-            modifier = Modifier.fillMaxWidth().aspectRatio(1080f / 1350f).clip(RoundedCornerShape(8.dp)),
-        )
+        val top = CardSearch.isOneOfOne(card)
+        CardFrame(top, Modifier.fillMaxWidth().aspectRatio(1080f / 1350f), edge = if (compact) 1.5.dp else 2.dp, corner = if (compact) 8.dp else 12.dp) {
+            CardImage(card = card, maxSide = if (compact) 360 else 500, preferPost = showPost, modifier = Modifier.fillMaxSize())
+            if (card.serial.isNotBlank()) SerialTag(card.serial, top, Modifier.align(Alignment.BottomEnd).padding(6.dp))
+        }
         Text(
             card.title,
-            style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            style = if (compact) MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp) else MaterialTheme.typography.titleSmall,
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 6.dp),
         )
-        val sub = if (compact) listOf(card.year, card.serial).filter { it.isNotBlank() }.joinToString(" · ")
-        else listOf(card.subtitle, card.serial).filter { it.isNotBlank() }.joinToString(" · ")
+        val sub = if (compact) card.year else listOf(card.subtitle, "Auto".takeIf { card.isAuto }.orEmpty()).filter { it.isNotBlank() }.joinToString(" · ")
         if (sub.isNotBlank()) {
             Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -370,9 +353,11 @@ private fun CardRow(card: Card, showPost: Boolean, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        CardImage(card, 200, Modifier.width(64.dp).aspectRatio(1080f / 1350f).clip(RoundedCornerShape(6.dp)), preferPost = showPost)
+        CardFrame(CardSearch.isOneOfOne(card), Modifier.width(66.dp).aspectRatio(1080f / 1350f), edge = 1.dp, corner = 7.dp) {
+            CardImage(card, 200, Modifier.fillMaxSize(), preferPost = showPost)
+        }
         Column(Modifier.weight(1f)) {
-            Text(card.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(card.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (card.subtitle.isNotBlank()) {
                 Text(card.subtitle, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -398,10 +383,10 @@ fun UriImage(uri: String?, maxSide: Int, modifier: Modifier = Modifier) {
     val bmp by produceState<Bitmap?>(initialValue = null, uri, maxSide) {
         value = uri?.let { u -> withContext(Dispatchers.IO) { Media.thumbnail(context, Uri.parse(u), maxSide) } }
     }
-    Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
+    Box(modifier.background(Color(0xFF15181C)), contentAlignment = Alignment.Center) {
         bmp?.let {
             Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        } ?: Text("III", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
+        } ?: Text("III", color = Muted, fontFamily = Bebas, fontSize = 22.sp)
     }
 }
 
@@ -428,9 +413,9 @@ fun PhotoImage(path: String?, turn: Int, maxSide: Int, modifier: Modifier = Modi
             SourceStore.loadScaled(path, maxSide)?.let { PhotoTools.rotate(it, turn) }
         }
     }
-    Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
+    Box(modifier.background(Color(0xFF15181C)), contentAlignment = Alignment.Center) {
         bmp?.let {
             Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(8.dp))
-        } ?: Text("III", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
+        } ?: Text("III", color = Muted, fontFamily = Bebas, fontSize = 22.sp)
     }
 }

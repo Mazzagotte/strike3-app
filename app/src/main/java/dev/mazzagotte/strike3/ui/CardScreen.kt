@@ -93,6 +93,15 @@ import dev.mazzagotte.strike3.util.CaptionStyle
 import dev.mazzagotte.strike3.util.Captions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import android.widget.Toast
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
+import dev.mazzagotte.strike3.data.Extras
+import dev.mazzagotte.strike3.render.SpinReel
+import dev.mazzagotte.strike3.util.CardSearch
 import kotlinx.coroutines.withContext
 
 private enum class Slot { BACK, CLOSE_UP }
@@ -113,6 +122,7 @@ fun CardScreen(
     val composer = remember { PostComposer(context.applicationContext) }
     val card by remember(id) { repo.card(id) }.collectAsState(initial = null)
     val allCards by remember { repo.cards() }.collectAsState(initial = emptyList())
+    val displayCase by repo.extras.displayCase.collectAsState()
     val scope = rememberCoroutineScope()
     var confirmDelete by remember { mutableStateOf(false) }
     var working by remember { mutableStateOf<String?>(null) }
@@ -166,26 +176,34 @@ fun CardScreen(
         if (uri != null) setSlotPhoto(uri) else { pendingSlot = null }
     }
 
-    Scaffold(
+    MetalScaffold(
         topBar = {
-            TopAppBar(
+            MetalTopBar(
                 title = {
-                    Column {
-                        Text(card?.title ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        position?.let {
-                            Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
+                    position?.let { Text(it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
                 actions = {
+                    val inCase = id in displayCase
+                    IconButton(onClick = {
+                        when {
+                            inCase -> repo.extras.setCase(displayCase - id)
+                            displayCase.size >= Extras.CASE_SIZE -> message = "The display case is full. Take a card out first: open it with the trophy on the Cards screen."
+                            else -> {
+                                repo.extras.setCase(displayCase + id)
+                                Toast.makeText(context, "Added to the display case", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }) {
+                        Icon(Icons.Filled.EmojiEvents, if (inCase) "Take out of the display case" else "Put in the display case", tint = if (inCase) Color(0xFFF2C14E) else LocalContentColor.current)
+                    }
                     IconButton(onClick = onEdit) { Icon(Icons.Filled.Edit, "Edit details") }
                     IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, "Delete") }
                 },
             )
         },
     ) { pad ->
-        val c = card ?: return@Scaffold
+        val c = card ?: return@MetalScaffold
         // Rebuilt when the style or card details change; hand edits last until then.
         val generated = Captions.build(c, style)
         var captionText by remember(generated) { mutableStateOf(generated) }
@@ -203,11 +221,41 @@ fun CardScreen(
                 }
             }
 
+            Column {
+                Text(c.title, style = MaterialTheme.typography.headlineLarge)
+                val line = listOf(c.subtitle, c.team).filter { it.isNotBlank() }.joinToString(" · ")
+                if (line.isNotBlank()) Text(line, color = Color(0xFFC3C8CF))
+            }
+            val facts = listOfNotNull(
+                c.serial.takeIf { it.isNotBlank() }?.let { "Numbered" to it },
+                listOfNotNull("Auto".takeIf { c.isAuto }, "RC".takeIf { c.isRookie }, "Relic".takeIf { c.isPatch })
+                    .joinToString(" ").takeIf { it.isNotEmpty() }?.let { "Type" to it },
+                c.cardNumber.takeIf { it.isNotBlank() }?.let { "Card #" to it },
+                c.valueNumber?.let { "Value" to money(it) },
+            )
+            if (facts.isNotEmpty()) {
+                Column {
+                    HorizontalDivider(color = Color(0xFF343941))
+                    Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        facts.forEach { (label, v) ->
+                            Column(Modifier.weight(1f)) {
+                                Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(
+                                    v, style = MaterialTheme.typography.titleSmall.copy(fontSize = 19.sp), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    color = if (label == "Numbered" && CardSearch.isOneOfOne(c)) Color(0xFFF2C14E) else Color(0xFFE9ECEF),
+                                )
+                            }
+                        }
+                    }
+                    HorizontalDivider(color = Color(0xFF343941))
+                }
+            }
+
             if (!c.needsReview && c.unsure.isNotEmpty()) {
                 Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(12.dp)) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("The reader guessed: " + c.unsure.sorted().joinToString(", ") + ". Check them.", style = MaterialTheme.typography.bodyMedium)
-                        OutlinedButton(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text("Check details") }
+                        SteelButton(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text("Check details") }
                     }
                 }
             }
@@ -215,7 +263,7 @@ fun CardScreen(
                 Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(12.dp)) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Added in a batch. Check what the reader filled in and add the rest.", style = MaterialTheme.typography.bodyMedium)
-                        Button(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text("Finish details") }
+                        MetalButton(onClick = onEdit, modifier = Modifier.fillMaxWidth()) { Text("Finish details") }
                     }
                 }
             }
@@ -232,14 +280,14 @@ fun CardScreen(
 
             if (c.postUri == null) {
                 // Cataloged without a post: make one from the saved front photo
-                Button(onClick = { onEditPost(c) }, enabled = c.sourcePath != null || c.originalUri != null, modifier = Modifier.fillMaxWidth()) {
+                MetalButton(onClick = { onEditPost(c) }, enabled = c.sourcePath != null || c.originalUri != null, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Filled.AutoAwesome, contentDescription = null)
                     Text("  Make post")
                 }
             } else {
-                Button(
+                MetalButton(
                     onClick = {
-                        val uri = c.postUri ?: return@Button
+                        val uri = c.postUri ?: return@MetalButton
                         Media.shareToInstagram(context, Uri.parse(uri), captionText)
                         if (!c.posted) scope.launch { repo.update(c.copy(posted = true)) }
                     },
@@ -247,18 +295,24 @@ fun CardScreen(
                 ) { Text("Share post") }
             }
 
-            Section("Caption") {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    CaptionStyle.entries.forEachIndexed { i, s ->
-                        SegmentedButton(
-                            selected = style == s,
-                            onClick = {
-                                style = s
-                                Captions.setDefaultStyle(context, s)
-                            },
-                            shape = SegmentedButtonDefaults.itemShape(i, CaptionStyle.entries.size),
-                        ) { Text(s.label) }
+            SteelButton(
+                onClick = {
+                    doWork("Making the Spin Reel…") { card ->
+                        val uri = SpinReel.make(context.applicationContext, card) { done -> working = "Making the Spin Reel… ${(done * 100).toInt()}%" }
+                        Media.shareVideo(context, uri, captionText)
                     }
+                },
+                enabled = working == null && (c.sourcePath != null || c.postUri != null),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Filled.Movie, contentDescription = null)
+                Text(if (working?.startsWith("Making the Spin") == true) "  $working" else "  Spin Reel")
+            }
+
+            Section("Caption") {
+                SlantTabs(CaptionStyle.entries, style, { it.label }, Modifier.fillMaxWidth()) {
+                    style = it
+                    Captions.setDefaultStyle(context, it)
                 }
                 OutlinedTextField(
                     value = captionText,
@@ -271,7 +325,7 @@ fun CardScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                OutlinedButton(onClick = { Media.copy(context, captionText) }, modifier = Modifier.fillMaxWidth()) {
+                SteelButton(onClick = { Media.copy(context, captionText) }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Filled.ContentCopy, contentDescription = null)
                     Text("  Copy caption")
                 }
@@ -310,7 +364,7 @@ fun CardScreen(
                     SlotTile("Back", c.backPath, Modifier.weight(1f)) { capturingBack = true }
                     SlotTile("Close-up", c.closeUpPath, Modifier.weight(1f)) { chooseFor = Slot.CLOSE_UP }
                 }
-                Button(
+                MetalButton(
                     onClick = {
                         doWork("Making carousel…") { card ->
                             val post = card.postUri?.let(Uri::parse) ?: error("This card has no post yet.")
@@ -491,7 +545,8 @@ private fun CardViewer(c: Card) {
         }
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        CardFrame(CardSearch.isOneOfOne(c), Modifier.fillMaxWidth(.84f), edge = 3.dp, corner = 16.dp) {
         Box(
             Modifier
                 .fillMaxWidth()
@@ -536,16 +591,9 @@ private fun CardViewer(c: Card) {
                 }
             }
         }
+        }
         if (sides.size > 1) {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                sides.forEachIndexed { i, s ->
-                    SegmentedButton(
-                        selected = side == s,
-                        onClick = { side = s },
-                        shape = SegmentedButtonDefaults.itemShape(i, sides.size),
-                    ) { Text(s.label) }
-                }
-            }
+            SlantTabs(sides, side, { it.label }, Modifier.fillMaxWidth()) { side = it }
         }
         Text(
             if (Side.BACK in sides) "Tap to flip · pinch to zoom · double-tap to reset" else "Pinch to zoom · double-tap to reset",

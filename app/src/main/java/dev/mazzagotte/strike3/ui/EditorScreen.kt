@@ -80,9 +80,9 @@ fun EditorScreen(vm: EditorViewModel, onNext: () -> Unit, onSavedEdit: () -> Uni
             onNext()
         }
     }
-    Scaffold(
+    MetalScaffold(
         topBar = {
-            TopAppBar(
+            MetalTopBar(
                 title = { Text(if (editing && vm.editingCard?.postUri != null) "Edit post" else "Make the post") },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
                 actions = {
@@ -98,11 +98,11 @@ fun EditorScreen(vm: EditorViewModel, onNext: () -> Unit, onSavedEdit: () -> Uni
             PostPreview(vm)
 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { vm.rotateBy(-90) }, enabled = vm.source != null) {
+                SteelButton(onClick = { vm.rotateBy(-90) }, enabled = vm.source != null) {
                     Icon(Icons.Filled.Rotate90DegreesCcw, contentDescription = null)
                     Text("  Rotate left")
                 }
-                OutlinedButton(onClick = { vm.rotateBy(90) }, enabled = vm.source != null) {
+                SteelButton(onClick = { vm.rotateBy(90) }, enabled = vm.source != null) {
                     Icon(Icons.Filled.Rotate90DegreesCw, contentDescription = null)
                     Text("  Rotate right")
                 }
@@ -129,7 +129,7 @@ fun EditorScreen(vm: EditorViewModel, onNext: () -> Unit, onSavedEdit: () -> Uni
             Section("Style") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TAGS.forEach { (value, label) ->
-                        FilterChip(
+                        SlantChip(
                             selected = vm.customTag.isBlank() && vm.tag == value,
                             onClick = { vm.selectTag(value) },
                             label = { Text(label) },
@@ -149,7 +149,7 @@ fun EditorScreen(vm: EditorViewModel, onNext: () -> Unit, onSavedEdit: () -> Uni
             Section("Badges") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("AUTO" to "Auto", "RELIC" to "Relic", "RC" to "Rookie", "1ST" to "1st").forEach { (value, label) ->
-                        FilterChip(
+                        SlantChip(
                             selected = value in vm.badges,
                             onClick = { vm.toggleBadge(value) },
                             label = { Text(label) },
@@ -172,7 +172,7 @@ fun EditorScreen(vm: EditorViewModel, onNext: () -> Unit, onSavedEdit: () -> Uni
                 LabeledSwitch("Floor reflection", vm.reflect) { vm.reflect = it }
             }
 
-            Button(
+            MetalButton(
                 onClick = primary,
                 enabled = ready,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
@@ -214,7 +214,7 @@ private fun PostPreview(vm: EditorViewModel) {
 @Composable
 fun Section(title: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title.uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(title, style = MaterialTheme.typography.titleMedium, color = Silver)
         content()
     }
 }

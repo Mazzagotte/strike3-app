@@ -231,15 +231,15 @@ fun DetailsScreen(editId: Long?, editor: EditorViewModel, onDone: (Long) -> Unit
         }
     }
 
-    Scaffold(
+    MetalScaffold(
         topBar = {
-            TopAppBar(
+            MetalTopBar(
                 title = { Text(if (editId != null) "Edit card" else if (catalog) "Add card" else "Card details") },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
             )
         },
     ) { pad ->
-        if (!loaded) return@Scaffold
+        if (!loaded) return@MetalScaffold
         Column(
             Modifier.padding(pad).fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -250,7 +250,7 @@ fun DetailsScreen(editId: Long?, editor: EditorViewModel, onDone: (Long) -> Unit
                     PhotoBox("Back", backThumb, scanning?.takeIf { it.endsWith("…") }, Modifier.weight(1f)) { capturingBack = true }
                 }
             }
-            OutlinedButton(onClick = { capturingBack = true }, modifier = Modifier.fillMaxWidth()) {
+            SteelButton(onClick = { capturingBack = true }, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.DocumentScanner, contentDescription = null)
                 Text(if (card.backPath == null) "  Add the back (reads the details)" else "  Retake the back")
             }
@@ -277,9 +277,9 @@ fun DetailsScreen(editId: Long?, editor: EditorViewModel, onDone: (Long) -> Unit
                 TextButton(onClick = { card = card.withUnsure(emptySet()) }) { Text("They're all correct") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(card.isAuto, { card = card.copy(isAuto = !card.isAuto) }, { Text("Auto") })
-                FilterChip(card.isRookie, { card = card.copy(isRookie = !card.isRookie) }, { Text("Rookie") })
-                FilterChip(card.isPatch, { card = card.copy(isPatch = !card.isPatch) }, { Text("Relic") })
+                SlantChip(card.isAuto, { card = card.copy(isAuto = !card.isAuto) }, { Text("Auto") })
+                SlantChip(card.isRookie, { card = card.copy(isRookie = !card.isRookie) }, { Text("Rookie") })
+                SlantChip(card.isPatch, { card = card.copy(isPatch = !card.isPatch) }, { Text("Relic") })
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Field("Date acquired", card.dateAcquired, modifier = Modifier.weight(0.55f)) { card = card.copy(dateAcquired = it) }
@@ -291,7 +291,7 @@ fun DetailsScreen(editId: Long?, editor: EditorViewModel, onDone: (Long) -> Unit
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
             if (editId == null && catalog) {
-                Button(
+                MetalButton(
                     onClick = { save(share = false) },
                     enabled = !saving && editor.busy == null,
                     modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
@@ -299,14 +299,14 @@ fun DetailsScreen(editId: Long?, editor: EditorViewModel, onDone: (Long) -> Unit
                     Text(if (saving) "Saving…" else if (editor.busy != null) "Loading photo…" else "Save to collection")
                 }
             } else if (editId == null) {
-                Button(onClick = { save(share = true) }, enabled = !saving, modifier = Modifier.fillMaxWidth()) {
+                MetalButton(onClick = { save(share = true) }, enabled = !saving, modifier = Modifier.fillMaxWidth()) {
                     Text(if (saving) "Saving…" else "Save & share to Instagram")
                 }
-                OutlinedButton(onClick = { save(share = false) }, enabled = !saving, modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+                SteelButton(onClick = { save(share = false) }, enabled = !saving, modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
                     Text("Save only")
                 }
             } else {
-                Button(onClick = { save(share = false) }, enabled = !saving, modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+                MetalButton(onClick = { save(share = false) }, enabled = !saving, modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
                     Text(if (saving) "Saving…" else "Save changes")
                 }
             }
