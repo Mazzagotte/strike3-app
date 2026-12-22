@@ -1,3 +1,4 @@
+import subprocess
 import subprocess as sp, time, re, os
 P='dev.mazzagotte.strike3'
 def sh(c,**k):
