@@ -5,6 +5,9 @@ shoot a card, drop it on the branded post template, log it, and share it to Inst
 
 ## What it does
 
+**Opening**
+- The III bars land one, two, three, the gold card frame draws, and it flies into the app (about 2.3 seconds, tap to skip). Plays on a fresh start only, and not when the phone's animations are turned off. Code: `ui/Opening.kt`.
+
 **Collection**
 - Search with several words in any order ("judge 2024 chrome auto"). Special words: auto, rc/rookie, relic/patch, numbered, 1/1, posted, and /99 for a print run. Player and team names allow a small typo.
 - Filters: Autos, Rookies, Numbered, 1/1, Posted / Not posted, plus Team, Set and Year lists built from your cards (with counts).

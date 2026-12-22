@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import dev.mazzagotte.strike3.ui.AppRoot
 import dev.mazzagotte.strike3.ui.Strike3Theme
+import dev.mazzagotte.strike3.ui.WithOpening
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -13,7 +14,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Strike3Theme {
-                AppRoot()
+                // Not when Android restores the app after closing it in the background
+                WithOpening(fresh = savedInstanceState == null) { AppRoot() }
             }
         }
     }
