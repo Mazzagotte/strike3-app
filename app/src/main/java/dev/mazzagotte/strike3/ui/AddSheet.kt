@@ -41,6 +41,7 @@ fun AddSheet(onOne: () -> Unit, onStack: () -> Unit, onPost: () -> Unit, onClose
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
         containerColor = Color(0xFF15181C),
+        contentColor = Color(0xFFF1F3F5),
         dragHandle = null,
     ) {
         Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
