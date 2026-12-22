@@ -47,7 +47,7 @@ adb('logcat -c'); adb('shell settings put global hide_error_dialogs 1'); start(1
 if any('responding' in x for x in texts()): tap('Wait',5)
 shot('before')
 # one fixed by the last version: has to be offered again, from the original
-sh(f"""adb shell 'run-as {P} sh -c "echo {{\\\\\\"turn\\\\\\":0,\\\\\\"angle\\\\\\":-4.0,\\\\\\"l\\\\\\":0.0,\\\\\\"t\\\\\\":0.0,\\\\\\"r\\\\\\":1.0,\\\\\\"b\\\\\\":1.0,\\\\\\"base\\\\\\":0}} > files/sources/f1.jpg.fix"'""")
+sh(f"adb push testdata/old.fix /data/local/tmp/; adb shell 'cat /data/local/tmp/old.fix | run-as {P} sh -c \"cat > files/sources/f1.jpg.fix\"'")
 print('FIXFILE',adb(f"shell run-as {P} cat files/sources/f1.jpg.fix"))
 tap('Settings',4); tap('Check my photos',8)
 for _ in range(25):
@@ -55,8 +55,8 @@ for _ in range(25):
     if not any('Checking' in x for x in t): break
 shot('found'); print('FOUND',t)
 adb('shell input swipe 540 1700 540 600 500'); time.sleep(3); shot('found2'); adb('shell input swipe 540 1700 540 600 500'); time.sleep(3); shot('found3')
-n=[x for x in texts() if x.startswith('Not sure (')]; print('NOTSURE',n)
-if n: tap(n[0],3); shot('unsure'); tap('All',2)
+ns=[x for x in texts() if x.startswith('Not sure (')]; print('NOTSURE',ns)
+if 'Pick all' in texts(): tap('Pick all',3)
 x=[v for v in texts() if v.strip().startswith('Fix ')]; print('BTN',x)
 if x: tap(x[0].strip(),8)
 shot('fixed'); print('AFTERFIX',texts()[:6]); back(); back(); time.sleep(2); shot('after')
