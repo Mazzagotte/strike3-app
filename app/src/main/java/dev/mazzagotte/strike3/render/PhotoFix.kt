@@ -1,79 +1,112 @@
 package dev.mazzagotte.strike3.render
 
 import android.graphics.Bitmap
+import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Shader
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * How a saved photo is turned, leveled and cropped when it's shown. It's kept beside the photo and applied on
- * opening, so the photo itself never changes and Reset always works. The card is only turned and trimmed,
- * never stretched.
+ * How a saved photo is turned and squared up when it's shown. It's kept beside the photo and applied on opening,
+ * so the photo itself never changes and Reset always works.
  */
 data class Adjust(
     /** Quarter turn clockwise: 0, 90, 180, 270. Applied first. */
     val turn: Int = 0,
-    /** Small clockwise turn in degrees, to level the card. */
-    val angle: Float = 0f,
-    /** Crop in the turned photo, as fractions of its width and height (can reach past the photo's edges). */
-    val l: Float = 0f,
-    val t: Float = 0f,
-    val r: Float = 1f,
-    val b: Float = 1f,
+    /** The holder's corners in the turned photo: top left, top right, bottom right, bottom left (x, y as fractions). */
+    val q: List<Float> = WHOLE,
     /** The quarter turn the photo had before it was adjusted; Reset goes back to it. */
     val base: Int = 0,
+    /** From the first version, which only leveled: [q] is a straight box on the photo turned by this many degrees. */
+    val tilt: Float = 0f,
+    val old: Boolean = false,
 ) {
-    val isNothing get() = turn == 0 && angle == 0f && l == 0f && t == 0f && r == 1f && b == 1f
+    val isNothing get() = turn == 0 && tilt == 0f && q == WHOLE
 
-    /** The same crop on the photo turned another quarter ([quarters] clockwise). */
+    /** The same corners on the photo turned another quarter ([quarters] clockwise). */
     fun turned(quarters: Int): Adjust {
         var a = this
-        repeat(((quarters % 4) + 4) % 4) { a = a.copy(turn = (a.turn + 90) % 360, l = 1 - a.b, t = a.l, r = 1 - a.t, b = a.r) }
+        repeat(((quarters % 4) + 4) % 4) {
+            val c = a.q
+            a = a.copy(turn = (a.turn + 90) % 360, q = listOf(1 - c[7], c[6], 1 - c[1], c[0], 1 - c[3], c[2], 1 - c[5], c[4]))
+        }
         return a
     }
 
-    fun toJson(): String = JSONObject().put("turn", turn).put("angle", angle.toDouble()).put("l", l.toDouble())
-        .put("t", t.toDouble()).put("r", r.toDouble()).put("b", b.toDouble()).put("base", base).toString()
+    /** The same thing as four plain corners, for a turned photo [w] by [h]. */
+    fun plain(w: Int, h: Int): Adjust {
+        if (tilt == 0f) return this
+        val c = cos(tilt * PI / 180).toFloat(); val s = sin(tilt * PI / 180).toFloat()
+        val o = ArrayList<Float>()
+        for (i in 0..3) {
+            val x = (q[2 * i] - .5f) * w; val y = (q[2 * i + 1] - .5f) * h
+            o += (x * c + y * s) / w + .5f; o += (-x * s + y * c) / h + .5f
+        }
+        return copy(q = o, tilt = 0f)
+    }
+
+    fun toJson(): String = JSONObject().put("turn", turn).put("base", base).put("tilt", tilt.toDouble()).put("old", old)
+        .put("q", JSONArray(q.map { it.toDouble() })).toString()
 
     companion object {
+        val WHOLE = listOf(0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f)
+
         fun fromJson(s: String): Adjust? = runCatching {
             val o = JSONObject(s)
-            Adjust(
-                o.getInt("turn"), o.getDouble("angle").toFloat(), o.getDouble("l").toFloat(), o.getDouble("t").toFloat(),
-                o.getDouble("r").toFloat(), o.getDouble("b").toFloat(), o.optInt("base"),
-            ).takeIf { it.r - it.l > .05f && it.b - it.t > .05f }
+            val a = o.optJSONArray("q")
+            if (a != null) {
+                Adjust(o.getInt("turn"), List(8) { a.getDouble(it).toFloat() }, o.optInt("base"), o.optDouble("tilt", 0.0).toFloat(), o.optBoolean("old"))
+            } else {
+                val l = o.getDouble("l").toFloat(); val t = o.getDouble("t").toFloat()
+                val r = o.getDouble("r").toFloat(); val b = o.getDouble("b").toFloat()
+                Adjust(o.getInt("turn"), listOf(l, t, r, t, r, b, l, b), o.optInt("base"), o.getDouble("angle").toFloat(), old = true)
+            }
         }.getOrNull()
     }
 }
 
 object PhotoFix {
-    fun apply(src: Bitmap, a: Adjust): Bitmap {
+    /**
+     * Turns the photo and squares up the holder: its four corners become a straight rectangle, like a scan.
+     * [margin]: extra space to keep all around, as a fraction of the long side.
+     */
+    fun apply(src: Bitmap, a: Adjust, margin: Float = 0f): Bitmap {
         if (a.isNothing) return src
         val bmp = PhotoTools.rotate(src, a.turn)
-        if (a.angle == 0f && a.l == 0f && a.t == 0f && a.r == 1f && a.b == 1f) return bmp
-        val w = max(1, ((a.r - a.l) * bmp.width).roundToInt())
-        val h = max(1, ((a.b - a.t) * bmp.height).roundToInt())
-        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        val c = Canvas(out)
-        c.drawColor(surround(bmp))
-        c.translate(-a.l * bmp.width, -a.t * bmp.height)
-        c.rotate(a.angle, bmp.width / 2f, bmp.height / 2f)
-        c.drawBitmap(bmp, 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+        if (a.tilt == 0f && a.q == Adjust.WHOLE) return bmp
+        val q = a.plain(bmp.width, bmp.height).q
+        val p = FloatArray(8) { q[it] * if (it % 2 == 0) bmp.width else bmp.height }
+        fun side(i: Int, j: Int) = hypot(p[2 * i] - p[2 * j], p[2 * i + 1] - p[2 * j + 1])
+        val w = max(1, ((side(0, 1) + side(3, 2)) / 2).roundToInt())
+        val h = max(1, ((side(0, 3) + side(1, 2)) / 2).roundToInt())
+        val m = Matrix()
+        val e = (margin * max(w, h)).roundToInt()
+        val x0 = e.toFloat(); val x1 = (e + w).toFloat(); val y1 = (e + h).toFloat()
+        val to = floatArrayOf(x0, x0, x1, x0, x1, y1, x0, y1)
+        if (!m.setPolyToPoly(p, 0, to, 0, 4)) return bmp
+        val out = Bitmap.createBitmap(w + 2 * e, h + 2 * e, Bitmap.Config.ARGB_8888)
+        // Past the photo's edge, its last pixels carry on, so there's no flat patch
+        val shade = BitmapShader(bmp, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply { setLocalMatrix(m) }
+        Canvas(out).drawPaint(Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply { shader = shade })
         return out
     }
 
@@ -96,36 +129,48 @@ object PhotoFix {
         return if (k >= 1f) b else Bitmap.createScaledBitmap(b, max(1, (b.width * k).roundToInt()), max(1, (b.height * k).roundToInt()), true)
     }
 
+    /** What to do with a photo, and whether the holder was clear enough to trust it. */
+    data class Found(val adjust: Adjust, val sure: Boolean)
+
     /**
-     * Works out the whole fix for a photo: level it, find the holder, and turn it upright.
+     * Works out the whole fix for a photo: find the holder's corners, square it up, and turn it upright.
      * [words]: things known to be printed on the card (player, team, set), which settle which way is up.
      */
-    suspend fun find(photo: Bitmap, words: List<String> = emptyList()): Adjust = withContext(Dispatchers.Default) {
+    suspend fun find(photo: Bitmap, words: List<String> = emptyList()): Found = withContext(Dispatchers.Default) {
         val src = small(photo, 1500)
-        val tiny = small(src, 640)
-        val angle = CardFinder.tilt(pixels(tiny), tiny.width, tiny.height).let { if (abs(it) < .3f) 0f else it }
-        // Leveling swings the corners out, so look on a canvas big enough to hold them
-        val rad = abs(angle) * PI.toFloat() / 180
-        val ex = ((cos(rad) + src.height.toFloat() / src.width * sin(rad)) - 1) / 2
-        val ey = ((cos(rad) + src.width.toFloat() / src.height * sin(rad)) - 1) / 2
-        val open = Adjust(angle = angle, l = -max(0f, ex), t = -max(0f, ey), r = 1 + max(0f, ex), b = 1 + max(0f, ey))
-        val level = apply(tiny, open)
-        val box = CardFinder.box(pixels(level), level.width, level.height)
-        val fit = if (box == null) open else {
-            // The same margin all around that posts expect, but no made-up background past the photo
-            val m = PhotoTools.TRIM_MARGIN * max((box.r - box.l) * level.width, (box.b - box.t) * level.height)
-            val mx = m / level.width; val my = m / level.height
-            fun x(v: Float) = open.l + v.coerceIn(0f, 1f) * (open.r - open.l)
-            fun y(v: Float) = open.t + v.coerceIn(0f, 1f) * (open.b - open.t)
-            open.copy(l = x(box.l - mx), t = y(box.t - my), r = x(box.r + mx), b = y(box.b + my))
+        val tiny = small(src, 1080)
+        val got = CardFinder.corners(pixels(tiny), tiny.width, tiny.height)
+        val fit = if (got == null) Adjust() else Adjust(q = roomy(got.q))
+        val sure = got != null && got.score >= CardFinder.SURE
+        // Read the whole photo when the holder isn't clear, in case the corners cut the text off
+        val turn = upright(if (sure) apply(src, fit) else src, words)
+        Found(fit.turned(turn / 90), sure)
+    }
+
+    /** A sliver of space around the holder, without reaching past the photo. */
+    private fun roomy(q: List<Float>): List<Float> {
+        val m = .008f
+        val cx = (q[0] + q[2] + q[4] + q[6]) / 4; val cy = (q[1] + q[3] + q[5] + q[7]) / 4
+        return q.mapIndexed { i, v ->
+            val out = v + (v - if (i % 2 == 0) cx else cy) * 2 * m
+            if (out < 0f) min(v, 0f) else if (out > 1f) max(v, 1f) else out
         }
-        val card = apply(src, fit)
-        fit.turned(upright(card, words) / 90)
+    }
+
+    /** The corners of the holder in a photo that [apply] squared up with a [margin]. */
+    fun inside(w: Int, h: Int, margin: Float): Adjust {
+        val e = margin * max(w, h) / (1 + 2 * margin)
+        val x = e / w; val y = e / h
+        return Adjust(q = listOf(x, y, 1 - x, y, 1 - x, 1 - y, x, 1 - y))
     }
 
     /** Is it enough of a change to be worth showing? */
-    fun worthIt(a: Adjust, before: Int): Boolean =
-        a.turn != before || abs(a.angle) >= .6f || (a.r - a.l) * (a.b - a.t) < .88f
+    fun worthIt(a: Adjust, before: Adjust, photo: Bitmap): Boolean {
+        val side = a.turn % 180 != 0
+        val w = if (side) photo.height else photo.width; val h = if (side) photo.width else photo.height
+        val was = before.turned((a.turn - before.turn) / 90).plain(w, h).q
+        return a.turn != before.turn || a.q.indices.any { abs(a.q[it] - was[it]) > .012f }
+    }
 
     /**
      * Clockwise turn (0, 90, 180, 270) that makes the card read upright. Reads it all four ways and goes with

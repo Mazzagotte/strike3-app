@@ -9,6 +9,8 @@ import androidx.compose.runtime.setValue
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.util.Collections
+import java.util.WeakHashMap
 
 /** Everything needed to redraw a post exactly as it was saved. */
 data class EditParams(
@@ -80,7 +82,17 @@ object SourceStore {
         file.outputStream().use {
             bmp.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, 95, it)
         }
+        crops.remove(bmp)?.let { saveAdjust(file.absolutePath, it) }
         return file.absolutePath
+    }
+
+    /** Where the holder is in a new photo that isn't saved yet; [save] writes it down. */
+    private val crops = Collections.synchronizedMap(WeakHashMap<Bitmap, Adjust>())
+    fun remember(bmp: Bitmap, a: Adjust) { crops[bmp] = a }
+
+    /** The photo for a post: squared up, with the space around the holder that posts fade out and size from. */
+    fun loadForPost(path: String?): Bitmap? = loadRaw(path)?.let { b ->
+        adjustOf(path)?.let { PhotoFix.apply(b, it, if (it.old || it.q == Adjust.WHOLE) 0f else PhotoTools.TRIM_MARGIN) } ?: b
     }
 
     fun load(path: String?): Bitmap? = loadRaw(path)?.let { b -> adjustOf(path)?.let { PhotoFix.apply(b, it) } ?: b }

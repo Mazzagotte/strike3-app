@@ -17,9 +17,9 @@ shoot a card, drop it on the branded post template, log it, and share it to Inst
 - On a card page: makes a 1080x1920 video of the bars landing and the card spinning to its front, then its back. Saved to `Movies/Strike III` and played in the app first; then Instagram, Send (any app) or delete. No sound, so add music there. Code: `render/SpinReel.kt`.
 
 **Straight photos**
-- New photos are leveled, trimmed to the holder and turned upright: by the printed text first, then by the III tab on the holder. Cards are only turned and trimmed, never stretched; when a holder edge isn't clear, extra table is kept. Code: `render/CardFinder.kt`, `render/PhotoFix.kt`.
-- Straighten or crop (card page): quarter turns, level slider, crop corners, Auto, Reset. The saved photo isn't changed; the adjustment sits beside it as `<photo>.fix`.
-- Settings > Straighten my photos: checks the whole collection and shows before and after to approve.
+- The holder's four corners are found and squared up like a scan (corrects the camera angle), then the card is turned upright: by the printed text first, then by the III tab. Code: `render/CardFinder.kt`, `render/PhotoFix.kt`.
+- Straighten or crop (card page): drag the corners, turn, Auto, see the result, Reset. The saved photo isn't changed; the adjustment sits beside it as `<photo>.fix`.
+- Settings > Straighten my photos: checks the whole collection and shows before and after to approve. Ones it isn't sure about start unpicked.
 
 **Display case**
 - The trophy on a card page puts it in the case (up to nine). Show them off full screen, swipe between them, tap to flip. Arrange trades places.

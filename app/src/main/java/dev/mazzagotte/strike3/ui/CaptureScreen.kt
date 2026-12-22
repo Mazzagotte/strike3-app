@@ -66,11 +66,13 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.mazzagotte.strike3.render.FrameCrop
+import dev.mazzagotte.strike3.render.Adjust
 import dev.mazzagotte.strike3.render.PhotoFix
 import kotlinx.coroutines.CancellationException
 import android.content.Context
 import android.graphics.Bitmap
 import dev.mazzagotte.strike3.render.PhotoTools
+import dev.mazzagotte.strike3.render.SourceStore
 import dev.mazzagotte.strike3.util.CardReader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -279,19 +281,27 @@ private fun CardGuide() {
 
 /**
  * Opens a photo from the capture screen the same way the post editor does: crop to the guide (camera),
- * then level the card, trim to the holder and turn it so it reads upright.
+ * then square up the holder and turn it so it reads upright.
  */
 suspend fun loadCardPhoto(context: Context, uri: Uri, frame: FrameCrop?): Bitmap {
     val decoded = withContext(Dispatchers.IO) { PhotoTools.decode(context, uri) }
     return straighten(decoded, frame).first
 }
 
-/** Crops, levels and turns a new photo. Also returns the quarter turn it needed (0, 90, 180, 270). */
+/** Crops, squares up and turns a new photo. Also returns the quarter turn it needed (0, 90, 180, 270). */
 suspend fun straighten(decoded: Bitmap, frame: FrameCrop?): Pair<Bitmap, Int> = withContext(Dispatchers.Default) {
     val base = if (frame != null) PhotoTools.cropToFrame(decoded, frame) else decoded
     try {
-        val fix = PhotoFix.find(base)
-        PhotoFix.apply(base, fix) to fix.turn
+        val found = PhotoFix.find(base)
+        val turn = found.adjust.turn
+        // If the holder isn't clear, only turn it: a new photo is saved as it comes out of here
+        if (!found.sure) PhotoFix.apply(base, Adjust(turn = turn)) to turn
+        else {
+            // Keeps the space posts need around the holder, and notes where the holder is
+            val out = PhotoFix.apply(base, found.adjust, PhotoTools.TRIM_MARGIN)
+            SourceStore.remember(out, PhotoFix.inside(out.width, out.height, PhotoTools.TRIM_MARGIN))
+            out to turn
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {

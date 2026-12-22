@@ -204,7 +204,7 @@ fun SettingsScreen(onFixPhotos: () -> Unit, onBack: () -> Unit) {
 
             Section("Straighten my photos") {
                 Text(
-                    "Checks every front and back, then shows you which ones it would turn, level or trim. Nothing changes until you say so.",
+                    "Checks every front and back, then shows you the ones it would square up or turn. Nothing changes until you say so.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 MetalButton(onClick = onFixPhotos, modifier = Modifier.fillMaxWidth()) { Text("Check my photos") }
