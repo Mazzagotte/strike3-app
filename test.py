@@ -34,6 +34,7 @@ D=f'/data/user/0/{P}/files/sources/'
 rows=[('Sample Slugger','2024','Topps Chrome','Superfractor','1/1','US325',1,0,'1200'),('Sample Captain','2025','Topps Cosmic Chrome','','/99','CC12',0,0,'640'),('Sample Prospect','2025','Bowman Chrome','Blue Refractor','/150','BCP-139',1,1,'85'),('Sample Slugger','2025','Bowman Sterling','','/50','',0,0,'415'),('Sample Lefty','2023','Topps','','','287',0,1,''),('Sample Prospect','2024','Bowman Draft','Gold','/50','BD-118',1,1,'140')]
 for i,(pl,y,s,pa,se,num,a,r,v) in enumerate(rows):
     sp.run(['sqlite3','s.db',f"INSERT INTO cards(player,year,setName,parallel,serial,team,isAuto,isRookie,isPatch,dateAcquired,pricePaid,posted,notes,createdAt,sourcePath,backPath,currentValue,needsReview,cardNumber,scanText,frontPrint,backPrint,printKey,unsureFields) VALUES('{pl}','{y}','{s}','{pa}','{se}','Yankees',{a},{r},0,'','',0,'',{1700000000000-i*1000},'{D}f{i}.jpg','{D}b{i}.jpg','{v}',0,'{num}','','','','','');"])
+sp.run(['sqlite3','s.db',"UPDATE cards SET postUri='content://media/external/images/media/99999',editParams='{}' WHERE sourcePath LIKE '%f0.jpg'"])
 sh('sqlite3 s.db "PRAGMA wal_checkpoint(TRUNCATE);"')
 sh(f"adb push s.db /data/local/tmp/; adb shell 'cat /data/local/tmp/s.db | run-as {P} sh -c \"cat > databases/strike3.db; rm -f databases/strike3.db-wal databases/strike3.db-shm\"'")
 
@@ -47,11 +48,22 @@ def texts():
 adb('logcat -c'); adb('shell settings put global hide_error_dialogs 1'); start(16)
 if any('responding' in x for x in texts()): tap('Wait',5)
 shot('before')
-tap('Sample Slugger',4); adb('shell input swipe 540 1700 540 900 500'); time.sleep(2); shot('buttons'); print('TEXTS',texts())
-tap('Pack Rip',3); shot('making')
-t0=time.time()
-while time.time()-t0<420:
-    time.sleep(10); d=sh("timeout 20 adb shell ls -l /sdcard/Movies/Strike*III/ 2>&1 | tail -2; true"); d=subprocess.run("timeout 20 adb shell 'ls -l \"/sdcard/Movies/Strike III/\"'",shell=True,capture_output=True,text=True).stdout
-    if '.mp4' in d and 'pending' not in d: break
-print('VIDEO',d,round(time.time()-t0)); time.sleep(4); shot('preview')
-sh("timeout 60 adb pull '/sdcard/Movies/Strike III' out/vid; true"); errs('app')
+adb(f'shell pm grant {P} android.permission.CAMERA')
+sh("adb push f3.jpg /sdcard/Pictures/newcard.jpg; adb shell content call --uri content://media --method scan_volume --arg external_primary"); time.sleep(3)
+def pick():
+    global GAL
+    for g in ('Gallery','Choose from gallery','Pick from gallery','From gallery','Photos'):
+        if any(g.lower()==x.strip().lower() for x in seen): tap(g,5); return
+    adb('shell uiautomator dump /sdcard/u.xml'); x=adb('shell cat /sdcard/u.xml'); print('DESC',re.findall(r'content-desc="([^"]+)"',x)); 
+    for g in re.findall(r'content-desc="([^"]+)"',x):
+        if 'gallery' in g.lower() or 'photo' in g.lower() and 'take' not in g.lower(): tap(g,5); return
+def choose():
+    x=adb('shell uiautomator dump /sdcard/u.xml')+adb('shell cat /sdcard/u.xml'); m=re.findall(r'content-desc="(Photo taken[^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x); print('PHOTOS',len(m),m[:1])
+    if m: a,b,c,d=map(int,m[0][1:]); adb(f'shell input tap {(a+c)//2} {(b+d)//2}'); time.sleep(3)
+    for w in ('Done','Add'):
+        if w in texts(): tap(w,2); break
+    time.sleep(12)
+tap('Sample Slugger',4); shot('card'); tap('Replace photo',6); shot('camera'); seen=texts(); print('SEEN',seen); pick(); shot('picker'); choose(); shot('compare'); print('DLG',texts())
+tap('Keep old',3); shot('kept'); tap('Replace photo',6); seen=texts(); pick(); choose(); tap('Use new',8); shot('askpost'); print('ASK',texts()); tap('Update post',12); shot('updated')
+tap('Post',4); shot('post'); tap('Back',3); shot('backside')
+print('FILES',adb(f'shell run-as {P} ls files/sources')); errs('app')
