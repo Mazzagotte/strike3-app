@@ -1,5 +1,8 @@
 # App icon
 
+**Current (Dec 2026):** the finished card from the opening animation (`ui/Opening.kt`), so the icon, the Instagram photo
+and the opening are the same mark. `instagram.png` is the profile photo. The files below made the earlier icon.
+
 The III bars (silver, silver, gold — the same mark as the post template) in brushed chrome and
 gold foil, inside a single gold-framed card on near-black.
 

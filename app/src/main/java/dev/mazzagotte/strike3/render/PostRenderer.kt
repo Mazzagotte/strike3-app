@@ -23,7 +23,7 @@ data class Placement(val scale: Float = 1f, val dx: Float = 0f, val dy: Float = 
 
 /**
  * Draws the Strike III post: 1080 x 1350, dark spotlight background, faint III,
- * floor, optional tag pill, and the fanned-hand + STRIKE III CARDS name at the bottom.
+ * floor, optional tag pill, and the logo card + STRIKE III CARDS name at the bottom.
  */
 class PostRenderer(context: Context) {
     companion object {
@@ -235,51 +235,36 @@ class PostRenderer(context: Context) {
         c.restore()
     }
 
-    /** Fanned hand of three cards, gold card with a backwards K. Drawn in a size x size box. */
-    fun drawFan(c: Canvas, x: Float, y: Float, size: Float) {
-        val k = size / 1000f
+    /** The logo card: III bars in a gold frame, as in the app's opening. Drawn [size] tall; returns its width. */
+    private fun drawCardMark(c: Canvas, x: Float, y: Float, size: Float): Float {
+        // Same proportions as the opening, with a heavier frame because it's shown small
+        val k = size / 880f
         c.save()
         c.translate(x, y)
         c.scale(k, k)
-        c.translate(0f, -20f)
-        val w = 230f; val h = 322f
-        listOf(-20f to false, 0f to false, 20f to true).forEach { (deg, gold) ->
-            c.save()
-            c.rotate(deg, 500f, 880f)
-            c.translate(385f, 290f)
-            val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                shader = grad(0f, 0f, w, h * .65f, gold)
-                setShadowLayer(18f, 0f, 8f, 0x8C000000.toInt())
-            }
-            c.drawRoundRect(0f, 0f, w, h, 9f, 9f, fill)
-            val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeWidth = 1.2f
-                color = if (gold) 0x595A3A08 else 0x381E242E
-            }
-            c.drawRoundRect(11f, 11f, w - 11f, h - 11f, 4f, 4f, line)
-            if (gold) {
-                val kp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    typeface = tagFont
-                    textSize = 200f
-                    textAlign = Paint.Align.CENTER
-                }
-                c.save()
-                c.translate(w / 2f, h / 2f + 70f)
-                c.scale(-1f, 1f)
-                kp.color = 0x99FFF4CD.toInt()
-                c.drawText("K", 0f, 1.5f, kp)
-                kp.color = 0xFF5E410C.toInt()
-                c.drawText("K", 0f, 0f, kp)
-                c.restore()
-            }
-            c.restore()
+        c.translate(355f, 440f)
+        c.drawRoundRect(-345f, -430f, 345f, 430f, 56f, 56f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFF15181C.toInt()
+            setShadowLayer(18f, 0f, 8f, 0x8C000000.toInt())
+        })
+        c.drawRoundRect(-332f, -417f, 332f, 417f, 46f, 46f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 34f
+            shader = grad(-345f, -430f, 345f, 430f, true)
+        })
+        for (i in 0 until 3) {
+            val bx = -240f + i * 135f
+            c.drawPath(
+                Path().apply { moveTo(bx + 105f, -240f); lineTo(bx + 210f, -240f); lineTo(bx + 105f, 240f); lineTo(bx, 240f); close() },
+                Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = grad(bx, -240f, bx + 210f, 240f, i == 2) },
+            )
         }
         c.restore()
+        return 710f * k
     }
 
     private fun drawWordmark(c: Canvas) {
-        val y = 1222f; val mark = 86f; val gap = 18f
+        val y = 1222f; val markH = 86f; val mark = markH * 710f / 880f; val gap = 18f
         val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = display
             textSize = 50f
@@ -290,7 +275,7 @@ class PostRenderer(context: Context) {
         val wI = tp.measureText("I")
         val total = mark + gap + wS + 12f + wII + wI
         val x0 = (W - total) / 2f
-        drawFan(c, x0, y, mark)
+        drawCardMark(c, x0, y, markH)
 
         val tx = x0 + mark + gap
         val base = y + 48f

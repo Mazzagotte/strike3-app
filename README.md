@@ -59,7 +59,7 @@ shoot a card, drop it on the branded post template, log it, and share it to Inst
 **Post Maker**
 - Camera with a card-shaped guide (or pick a photo from the gallery)
 - Auto cutout with Google's on-device ML Kit, or "shot on black" mode that fades the edges and hides the backdrop
-- Template: dark spotlight background, faint III, floor and reflection, optional tag pill (New pickup, PC favorite or custom), fanned-hand + STRIKE III CARDS at the bottom
+- Template: dark spotlight background, faint III, floor and reflection, optional tag pill (New pickup, PC favorite or custom), logo card + STRIKE III CARDS at the bottom
 - Drag and pinch to place the card, plus sliders for size, edge fade and brightness
 - Saves a 1080×1350 JPG and opens Instagram's share options with the caption already copied
 

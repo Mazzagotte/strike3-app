@@ -5,7 +5,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -25,8 +29,6 @@ sealed interface Screen {
     data object Value : Screen
     /** "Do I have this?": photo of a card -> matches in the collection. */
     data object Lookup : Screen
-    /** The + menu: one card, whole stack, new post. */
-    data object Add : Screen
     data object DisplayCase : Screen
     data object Chase : Screen
 }
@@ -56,6 +58,7 @@ fun AppRoot(
     lookup: LookupViewModel = viewModel(),
 ) {
     BackHandler(enabled = nav.canGoBack) { nav.back() }
+    var adding by remember { mutableStateOf(false) }
     val onTab: (Tab) -> Unit = { tab ->
         when (tab) {
             Tab.CARDS -> nav.resetTo(Screen.Collection)
@@ -71,21 +74,12 @@ fun AppRoot(
         when (val s = nav.current) {
             Screen.Collection -> CollectionScreen(
                 onTab = onTab,
-                onAdd = { nav.go(Screen.Add) },
+                onAdd = { adding = true },
                 onDisplayCase = { nav.go(Screen.DisplayCase) },
                 onChase = { nav.go(Screen.Chase) },
                 vm = collection,
                 onOpen = { id, ids -> nav.go(Screen.CardView(id, ids)) },
                 onSettings = { nav.go(Screen.Settings) },
-            )
-            Screen.Add -> AddScreen(
-                onOne = { nav.replaceTop(Screen.Capture(catalog = true)) },
-                onStack = {
-                    batch.start()
-                    nav.replaceTop(Screen.Batch)
-                },
-                onPost = { nav.replaceTop(Screen.Capture()) },
-                onBack = nav::back,
             )
             Screen.DisplayCase -> DisplayCaseScreen(onOpen = { id -> nav.go(Screen.CardView(id)) }, onBack = nav::back)
             Screen.Chase -> ChaseScreen(onOpen = { id -> nav.go(Screen.CardView(id)) }, onBack = nav::back)
@@ -123,7 +117,7 @@ fun AppRoot(
             )
             Screen.Stats -> StatsScreen(
                 onTab = onTab,
-                onAdd = { nav.go(Screen.Add) },
+                onAdd = { adding = true },
                 onOpen = { id -> nav.go(Screen.CardView(id)) },
                 onFilter = { apply ->
                     collection.clearFilters()
@@ -135,7 +129,7 @@ fun AppRoot(
             )
             Screen.Value -> ValueScreen(
                 onTab = onTab,
-                onAdd = { nav.go(Screen.Add) },
+                onAdd = { adding = true },
                 onOpen = { id, ids -> nav.go(Screen.CardView(id, ids)) },
                 onFilter = { apply ->
                     collection.clearFilters()
@@ -171,5 +165,16 @@ fun AppRoot(
                 onBack = nav::back,
             )
         }
+    }
+    if (adding) {
+        AddSheet(
+            onOne = { nav.go(Screen.Capture(catalog = true)) },
+            onStack = {
+                batch.start()
+                nav.go(Screen.Batch)
+            },
+            onPost = { nav.go(Screen.Capture()) },
+            onClose = { adding = false },
+        )
     }
 }
