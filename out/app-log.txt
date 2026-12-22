@@ -1,0 +1,261 @@
+12-22 23:16:04.483  4833  4833 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-22 23:16:04.483  4833  4833 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-22 23:16:04.486  4833  4912 I DynamiteModule: Considering local module com.google.android.gms.googlecertificates:7 and remote module com.google.android.gms.googlecertificates:7
+12-22 23:16:04.486  4833  4912 I DynamiteModule: Selected local version of com.google.android.gms.googlecertificates
+12-22 23:16:05.599  1876  1876 E VS.BluetoothShim: java.lang.NoSuchMethodException: android.bluetooth.BluetoothHeadset.startScoUsingVirtualVoiceCall [class android.bluetooth.BluetoothDevice]
+12-22 23:16:15.949  1605  1605 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-22 23:16:15.949  1605  1605 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-22 23:16:19.484  5129  5129 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:16:19.492  5129  5129 I AndroidRuntime: Using default boot image
+12-22 23:16:19.492  5129  5129 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:16:19.986  5129  5129 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:16:22.255  4806  5175 W DynamiteModule: Local module descriptor class for com.google.android.gms.providerinstaller.dynamite not found.
+12-22 23:16:22.462  4806  5175 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:0 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-22 23:16:22.754  1605  5060 I GmsDebugLogger: [53] +mlkit.barcode.ui:0
+12-22 23:16:22.986  1167  1191 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.network.telephony.CallsDefaultSubscriptionController.<init> [class android.content.Context, class java.lang.String]
+12-22 23:16:23.494  1167  1191 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.network.telephony.CallsDefaultSubscriptionController.<init> [class android.content.Context, class java.lang.String]
+12-22 23:16:23.496  1167  1191 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.network.NetworkProviderSimsCategoryController.<init> [class android.content.Context, class java.lang.String]
+12-22 23:16:23.739  1167  1191 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-22 23:16:23.739  1167  1191 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-22 23:16:23.845  1167  1191 W SliceDataConverter: Caused by: java.lang.NoSuchMethodException: com.android.settings.fuelgauge.batteryusage.BatteryChartPreferenceController.<init> [class android.content.Context, class java.lang.String]
+12-22 23:16:23.853  1167  1191 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+12-22 23:16:23.853  1167  1191 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.development.DevelopmentMemtagFooterPreferenceController
+12-22 23:16:23.855  1167  1191 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-22 23:16:23.855  1167  1191 W SliceDataConverter: Caused by: java.lang.ClassNotFoundException: com.android.settings.applications.appinfo.ManageAppLocalePreferenceController
+12-22 23:16:26.600  3164  3469 I DynamiteModule: Considering local module com.google.android.gms.googlecertificates:7 and remote module com.google.android.gms.googlecertificates:7
+12-22 23:16:26.600  3164  3469 I DynamiteModule: Selected local version of com.google.android.gms.googlecertificates
+12-22 23:16:30.452  5129  5129 D AndroidRuntime: Shutting down VM
+12-22 23:16:30.991  4806  4946 I DynamiteModule: Considering local module com.google.android.gms.cronet_dynamite:0 and remote module com.google.android.gms.cronet_dynamite:2411
+12-22 23:16:30.991  4806  4946 I DynamiteModule: Selected remote version of com.google.android.gms.cronet_dynamite, version >= 2411
+12-22 23:16:30.992  4806  4946 V DynamiteModule: Dynamite loader version >= 2, using loadModule2NoCrashUtils
+12-22 23:16:33.159  5305  5305 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:16:33.167  5305  5305 I AndroidRuntime: Using default boot image
+12-22 23:16:33.167  5305  5305 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:16:33.435  5305  5305 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-22 23:16:36.602  5305  5305 D AndroidRuntime: Shutting down VM
+12-22 23:16:40.566  5386  5386 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:16:40.572  5386  5386 I AndroidRuntime: Using default boot image
+12-22 23:16:40.572  5386  5386 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:16:40.720  5386  5386 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:16:41.871  5386  5386 D AndroidRuntime: Shutting down VM
+12-22 23:16:48.044  1995  2965 W DynamiteModule: Local module descriptor class for com.google.android.gms.providerinstaller.dynamite not found.
+12-22 23:16:48.086  1995  2965 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:0 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-22 23:16:48.101  5533  5533 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:16:48.108  5533  5533 I AndroidRuntime: Using default boot image
+12-22 23:16:48.108  5533  5533 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:16:48.329  5533  5533 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:16:48.688  1605  5432 I ModuleSetMgr: Download of container feature mlkit.docscan.crop is disabled.
+12-22 23:16:48.688  1605  5432 I ModuleSetMgr: Download of container feature mlkit.docscan.enhance is disabled.
+12-22 23:16:48.939  1605  5432 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000004/DynamiteModulesC.apk Binary XML file line #15
+12-22 23:16:49.123  1605  5432 I DynamiteModule: Considering local module com.google.android.gms.flags:3 and remote module com.google.android.gms.flags:3
+12-22 23:16:49.123  1605  5432 I DynamiteModule: Selected local version of com.google.android.gms.flags
+12-22 23:16:49.295  1605  3982 I ModuleSetMgr: Download of container feature mlkit.docscan.crop is disabled.
+12-22 23:16:49.295  1605  3982 I ModuleSetMgr: Download of container feature mlkit.docscan.enhance is disabled.
+12-22 23:16:49.347  1605  3982 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000004/DynamiteModulesC.apk Binary XML file line #15
+12-22 23:16:49.869  5533  5533 D AndroidRuntime: Shutting down VM
+12-22 23:16:50.138  1605  5429 I GmsDebugLogger: [101] +mlkit.ocr.common:1
+12-22 23:16:50.229  1605  5429 I ModuleSetMgr: Download of container feature mlkit.docscan.crop is disabled.
+12-22 23:16:50.230  1605  5429 I ModuleSetMgr: Download of container feature mlkit.docscan.enhance is disabled.
+12-22 23:16:50.299  1605  5429 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000004/DynamiteModulesC.apk Binary XML file line #15
+12-22 23:16:50.555  1605  3982 I ModuleSetMgr: Download of container feature mlkit.docscan.crop is disabled.
+12-22 23:16:50.555  1605  3982 I ModuleSetMgr: Download of container feature mlkit.docscan.enhance is disabled.
+12-22 23:16:50.654  1605  3982 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000004/DynamiteModulesC.apk Binary XML file line #15
+12-22 23:16:59.437  5769  5769 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:16:59.446  5769  5769 I AndroidRuntime: Using default boot image
+12-22 23:16:59.446  5769  5769 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:17:00.069  5769  5769 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:17:02.546  5769  5769 D AndroidRuntime: Shutting down VM
+12-22 23:17:04.321  5827  5827 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:17:04.416  5827  5827 I AndroidRuntime: Using default boot image
+12-22 23:17:04.416  5827  5827 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:17:04.932  5827  5827 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:17:07.004  5827  5827 D AndroidRuntime: Shutting down VM
+12-22 23:17:12.169  5881  5881 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:17:12.190  5881  5881 I AndroidRuntime: Using default boot image
+12-22 23:17:12.190  5881  5881 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:17:12.980  5881  5881 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:17:15.408  5881  5881 D AndroidRuntime: Shutting down VM
+12-22 23:17:16.906  5967  5967 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:17:16.945  5967  5967 I AndroidRuntime: Using default boot image
+12-22 23:17:16.945  5967  5967 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:17:17.347  5967  5967 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:17:19.549  5967  5967 D AndroidRuntime: Shutting down VM
+12-22 23:17:21.390  5994  5994 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:17:21.421  5994  5994 I AndroidRuntime: Using default boot image
+12-22 23:17:21.421  5994  5994 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:17:22.064  5994  5994 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:17:24.533  5994  5994 D AndroidRuntime: Shutting down VM
+12-22 23:17:39.820  1605  4771 I DynamiteModule: Considering local module com.google.android.gms.cronet_dynamite:0 and remote module com.google.android.gms.cronet_dynamite:2411
+12-22 23:17:39.820  1605  4771 I DynamiteModule: Selected remote version of com.google.android.gms.cronet_dynamite, version >= 2411
+12-22 23:17:40.531  1605  6086 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000004/DynamiteModulesC.apk Binary XML file line #15
+12-22 23:17:42.080  6143  6143 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:17:42.098  6143  6143 I AndroidRuntime: Using default boot image
+12-22 23:17:42.098  6143  6143 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:17:42.525  6143  6143 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:17:42.575  6146  6146 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-22 23:17:42.575  6146  6146 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-22 23:17:42.595  6146  6185 I DynamiteModule: Considering local module com.google.android.gms.googlecertificates:7 and remote module com.google.android.gms.googlecertificates:7
+12-22 23:17:42.595  6146  6185 I DynamiteModule: Selected local version of com.google.android.gms.googlecertificates
+12-22 23:17:43.669  6206  6206 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-22 23:17:43.669  6206  6206 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-22 23:17:44.568  6143  6143 D AndroidRuntime: Shutting down VM
+12-22 23:17:46.003  6306  6306 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:17:46.018  6306  6306 I AndroidRuntime: Using default boot image
+12-22 23:17:46.018  6306  6306 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:17:46.529  6146  6335 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-22 23:17:46.529  6146  6335 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-22 23:17:46.624  6206  6269 I DynamiteModule: Considering local module com.google.android.gms.cronet_dynamite:0 and remote module com.google.android.gms.cronet_dynamite:2411
+12-22 23:17:46.624  6206  6269 I DynamiteModule: Selected remote version of com.google.android.gms.cronet_dynamite, version >= 2411
+12-22 23:17:46.805  6306  6306 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:17:47.123  6311  6311 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-22 23:17:47.123  6311  6311 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-22 23:17:47.974  6206  6282 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: mlkit.barcode.ui:0
+12-22 23:17:48.355  6306  6306 D AndroidRuntime: Shutting down VM
+12-22 23:17:48.414  6206  6282 I ChimeraConfigurator: Detected pending changes for urgent request: [mlkit.barcode.ui]. Pending module sets: container:2318189190800+mlkit.barcode.ui+vision.barcode,tflite_dynamite:2640104055100800+tflite_dynamite
+12-22 23:17:48.440  6206  6282 W ZappDownloader: No successful module downloads for requested features [mlkit.barcode.ui].
+12-22 23:17:48.447  6206  6282 I GmsDebugLogger: [83] 1 [mlkit.barcode.ui]
+12-22 23:17:48.883  6206  6219 I DynamiteModule: Considering local module com.google.android.gms.googlecertificates:7 and remote module com.google.android.gms.googlecertificates:7
+12-22 23:17:48.884  6206  6219 I DynamiteModule: Selected local version of com.google.android.gms.googlecertificates
+12-22 23:17:49.657  6206  6282 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-22 23:17:50.304  6206  6282 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-22 23:17:51.338  6408  6408 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:17:51.362  6408  6408 I AndroidRuntime: Using default boot image
+12-22 23:17:51.362  6408  6408 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:17:51.876  6408  6408 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:17:53.319  6408  6408 D AndroidRuntime: Shutting down VM
+12-22 23:17:54.073  6146  6387 I DynamiteModule: Considering local module com.google.android.gms.cronet_dynamite:0 and remote module com.google.android.gms.cronet_dynamite:2411
+12-22 23:17:54.073  6146  6387 I DynamiteModule: Selected remote version of com.google.android.gms.cronet_dynamite, version >= 2411
+12-22 23:17:56.392  6509  6509 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:17:56.406  6509  6509 I AndroidRuntime: Using default boot image
+12-22 23:17:56.406  6509  6509 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:17:56.898  6509  6509 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:17:58.683  6509  6509 D AndroidRuntime: Shutting down VM
+12-22 23:18:01.837  6538  6538 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:18:01.859  6538  6538 I AndroidRuntime: Using default boot image
+12-22 23:18:01.859  6538  6538 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:18:02.285  6538  6538 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:18:03.839  6538  6538 D AndroidRuntime: Shutting down VM
+12-22 23:18:10.213  6595  6595 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:18:10.222  6595  6595 I AndroidRuntime: Using default boot image
+12-22 23:18:10.222  6595  6595 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:18:10.837  6595  6595 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:18:12.503  6595  6595 D AndroidRuntime: Shutting down VM
+12-22 23:18:20.611  6623  6623 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:18:20.661  6623  6623 I AndroidRuntime: Using default boot image
+12-22 23:18:20.661  6623  6623 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:18:20.979  6623  6623 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:18:22.975  6623  6623 D AndroidRuntime: Shutting down VM
+12-22 23:18:24.484  6702  6702 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:18:24.495  6702  6702 I AndroidRuntime: Using default boot image
+12-22 23:18:24.495  6702  6702 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:18:25.080  6702  6702 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:18:26.512  6206  6682 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-22 23:18:27.032  6702  6702 D AndroidRuntime: Shutting down VM
+12-22 23:18:28.412  6758  6758 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:18:28.430  6758  6758 I AndroidRuntime: Using default boot image
+12-22 23:18:28.430  6758  6758 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:18:28.831  6758  6758 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:18:30.278  6206  6680 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: mlkit.barcode.ui:0
+12-22 23:18:30.300  6758  6758 D AndroidRuntime: Shutting down VM
+12-22 23:18:31.015  6206  6680 I ChimeraConfigurator: Detected pending changes for urgent request: [mlkit.barcode.ui]. Pending module sets: container:2318189190800+mlkit.barcode.ui+vision.barcode,tflite_dynamite:2640104055100800+tflite_dynamite
+12-22 23:18:31.304  6206  6680 W ZappDownloader: No successful module downloads for requested features [mlkit.barcode.ui].
+12-22 23:18:31.420  6206  6680 I GmsDebugLogger: [83] 1 [mlkit.barcode.ui]
+12-22 23:18:31.946  6842  6842 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:18:31.966  6842  6842 I AndroidRuntime: Using default boot image
+12-22 23:18:31.966  6842  6842 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:18:32.645  6842  6842 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:18:33.034  6206  6643 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-22 23:18:33.908  6842  6842 D AndroidRuntime: Shutting down VM
+12-22 23:18:34.514  6206  6687 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-22 23:18:34.514  6206  6687 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-22 23:18:35.277  6888  6888 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:18:35.285  6888  6888 I AndroidRuntime: Using default boot image
+12-22 23:18:35.288  6888  6888 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:18:35.857  6888  6888 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:18:37.318  6888  6888 D AndroidRuntime: Shutting down VM
+12-22 23:18:47.825  6206  6915 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-22 23:18:49.197  6206  6930 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-22 23:18:50.303  6206  6929 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: mlkit.barcode.ui:0
+12-22 23:18:50.839  6947  6947 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:18:50.849  6947  6947 I AndroidRuntime: Using default boot image
+12-22 23:18:50.849  6947  6947 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:18:50.936  6206  6929 I ChimeraConfigurator: Detected pending changes for urgent request: [mlkit.barcode.ui]. Pending module sets: container:2318189190800+mlkit.barcode.ui+vision.barcode,tflite_dynamite:2640104055100800+tflite_dynamite
+12-22 23:18:51.034  6206  6929 W ZappDownloader: No successful module downloads for requested features [mlkit.barcode.ui].
+12-22 23:18:51.048  6206  6929 I GmsDebugLogger: [83] 1 [mlkit.barcode.ui]
+12-22 23:18:51.569  6947  6947 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:18:53.001  6947  6947 D AndroidRuntime: Shutting down VM
+12-22 23:18:54.613  6206  6920 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-22 23:18:56.226  6995  6995 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:18:56.236  6995  6995 I AndroidRuntime: Using default boot image
+12-22 23:18:56.240  6995  6995 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:18:56.939  6995  6995 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:18:58.402  6995  6995 D AndroidRuntime: Shutting down VM
+12-22 23:19:01.641  7035  7035 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:19:01.682  7035  7035 I AndroidRuntime: Using default boot image
+12-22 23:19:01.682  7035  7035 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:19:02.218  7035  7035 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:19:03.888  7035  7035 D AndroidRuntime: Shutting down VM
+12-22 23:19:05.221  6206  7066 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-22 23:19:06.815  7078  7078 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:19:06.822  7078  7078 I AndroidRuntime: Using default boot image
+12-22 23:19:06.822  7078  7078 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:19:07.033  7078  7078 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:19:08.985  7078  7078 D AndroidRuntime: Shutting down VM
+12-22 23:19:13.172  6206  6299 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-22 23:19:13.172  6206  6299 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-22 23:19:13.293  6206  6299 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-22 23:19:13.293  6206  6299 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-22 23:19:13.314  6206  6299 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-22 23:19:13.314  6206  6299 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-22 23:19:13.608  6206  7132 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1, maps_core:-1, tflite_dynamite:-1, mlkit.barcode.ui:0, mlkit.ocr.common:1
+12-22 23:19:13.863  6206  6299 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-22 23:19:13.863  6206  6299 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-22 23:19:13.958  6206  6299 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000004/DynamiteModulesC.apk Binary XML file line #15
+12-22 23:19:13.960  6206  6299 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-22 23:19:13.960  6206  6299 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-22 23:19:14.040  6206  6299 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-22 23:19:14.040  6206  6299 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-22 23:19:14.223  6206  7132 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr, maps_core, tflite_dynamite, mlkit.barcode.ui, mlkit.ocr.common]. Pending module sets: container:2318189190800+mlkit.barcode.ui+mlkit.ocr.common+vision.barcode,maps_core:2643207015100800+maps_core,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-22 23:19:14.279  6206  7132 W ZappDownloader: No successful module downloads for requested features [vision.ocr, maps_core, tflite_dynamite, mlkit.barcode.ui, mlkit.ocr.common].
+12-22 23:19:14.282  6206  7132 I GmsDebugLogger: [83] 1 [maps_core, mlkit.barcode.ui, mlkit.ocr.common, tflite_dynamite, vision.ocr]
+12-22 23:19:14.542  6206  6299 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-22 23:19:14.542  6206  6299 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-22 23:19:14.928  6206  6299 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-22 23:19:14.928  6206  6299 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-22 23:19:15.401  7154  7154 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:19:15.410  7154  7154 I AndroidRuntime: Using default boot image
+12-22 23:19:15.410  7154  7154 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:19:16.100  7154  7154 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:19:16.501  6206  6299 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000004/DynamiteModulesC.apk Binary XML file line #15
+12-22 23:19:17.941  7154  7154 D AndroidRuntime: Shutting down VM
+12-22 23:19:19.434  7181  7181 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:19:19.450  7181  7181 I AndroidRuntime: Using default boot image
+12-22 23:19:19.456  7181  7181 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:19:20.100  7181  7181 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:19:21.356  7181  7181 D AndroidRuntime: Shutting down VM
+12-22 23:19:24.330  7215  7215 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:19:24.351  7215  7215 I AndroidRuntime: Using default boot image
+12-22 23:19:24.354  7215  7215 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:19:24.816  7215  7215 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:19:26.234  7215  7215 D AndroidRuntime: Shutting down VM
+12-22 23:19:29.258  7259  7259 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:19:29.275  7259  7259 I AndroidRuntime: Using default boot image
+12-22 23:19:29.275  7259  7259 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:19:29.888  7259  7259 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:19:31.521  7259  7259 D AndroidRuntime: Shutting down VM
+12-22 23:19:31.783  6206  7280 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-22 23:19:34.513  7295  7295 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:19:34.521  7295  7295 I AndroidRuntime: Using default boot image
+12-22 23:19:34.521  7295  7295 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:19:34.926  7295  7295 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:19:36.639  7295  7295 D AndroidRuntime: Shutting down VM
+12-22 23:19:42.377  7321  7321 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:19:42.387  7321  7321 I AndroidRuntime: Using default boot image
+12-22 23:19:42.387  7321  7321 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:19:42.834  7321  7321 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:19:44.421  7321  7321 D AndroidRuntime: Shutting down VM
+12-22 23:19:52.344  7361  7361 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 23:19:52.354  7361  7361 I AndroidRuntime: Using default boot image
+12-22 23:19:52.354  7361  7361 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:19:53.073  7361  7361 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 23:19:54.878  7361  7361 D AndroidRuntime: Shutting down VM
