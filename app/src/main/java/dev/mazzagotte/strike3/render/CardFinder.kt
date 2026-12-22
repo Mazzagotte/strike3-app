@@ -64,7 +64,7 @@ object CardFinder {
      */
     class Corners(val q: List<Float>, val score: Float)
 
-    const val SURE = 3.35f
+    const val SURE = 3.6f
 
     /**
      * Finds the holder by tracing its four sides separately, because cards are photographed standing up and at an
@@ -90,7 +90,8 @@ object CardFinder {
         val top = Grid(gh, gw) { x, y -> gy[x * gw + y] }
         val bottom = Grid(gh, gw) { x, y -> gy[(gh - 1 - x) * gw + y] }
         val ls = lines(left); val rs = lines(right); val ts = lines(top); val bs = lines(bottom)
-        var best = -99f; var pick: Array<Line>? = null
+        // How small the card is in the photo helps choose, but says nothing about how good the fit is
+        var best = -99f; var fit = 0f; var pick: Array<Line>? = null
         for (l in ls) for (r in rs) for (t in ts) for (b in bs) {
             val cw = gw - 1 - (r.p0 + r.p1) / 2 - (l.p0 + l.p1) / 2
             val ch = gh - 1 - (b.p0 + b.p1) / 2 - (t.p0 + t.p1) / 2
@@ -102,7 +103,7 @@ object CardFinder {
             c -= min(off(shape, .605f, .012f) + .04f, min(off(shape, .665f, .022f), off(shape, .745f, .015f) + .14f))
             c -= .05f * max(0f, abs(at - ab) - 3) + .04f * max(0f, abs(al - ar) - 7)
             c -= .05f * max(0f, abs((al + ar) / 2 + (at + ab) / 2) - 2)
-            if (c > best) { best = c; pick = arrayOf(l, t, r, b) }
+            if (c > best) { best = c; pick = arrayOf(l, t, r, b); fit = c + l.far + r.far + t.far + b.far }
         }
         val (l, t, r, b) = pick ?: return null
         val lx = refine(left, l); val rx = refine(right, r).let { floatArrayOf(gw - 1 - it[0], gw - 1 - it[1]) }
@@ -113,7 +114,7 @@ object CardFinder {
             val y = (z[0] + n * v[0]) / (1 - m * n)
             q += (v[0] + m * y + .5f) / gw; q += (y + .5f) / gh
         }
-        return Corners(q, best)
+        return Corners(q, fit)
     }
 
     private class Grid(val w: Int, val h: Int, at: (Int, Int) -> Float) {
