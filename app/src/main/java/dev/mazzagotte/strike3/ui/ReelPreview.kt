@@ -1,6 +1,10 @@
 package dev.mazzagotte.strike3.ui
 
 import android.content.Context
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import android.graphics.SurfaceTexture
 import android.media.MediaPlayer
 import android.net.Uri
@@ -17,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -27,32 +30,33 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 
 /** Watch a Spin Reel or Pack Rip before anyone else does. Nothing is shared until a button here is tapped. */
 @Composable
 fun ReelPreview(video: Uri, title: String, onInstagram: () -> Unit, onSend: () -> Unit, onDelete: () -> Unit, onClose: () -> Unit) {
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        CompositionLocalProvider(LocalContentColor provides Color(0xFFF1F3F5)) {
-            Column(Modifier.fillMaxSize().spotlight().systemBarsPadding().padding(bottom = 12.dp)) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close") }
-                    Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).padding(start = 8.dp))
-                    IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, "Delete this video") }
-                }
+    BackHandler(onBack = onClose)
+    // A page of its own rather than a dialog, so the buttons stay clear of the phone's navigation bar
+    MetalScaffold(
+        modifier = Modifier.coverPage(),
+        topBar = {
+            MetalTopBar(
+                title = { Text(title) },
+                navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close") } },
+                actions = { IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, "Delete this video") } },
+            )
+        },
+    ) { pad ->
+            Column(Modifier.padding(pad).fillMaxSize().padding(bottom = 12.dp)) {
                 Box(Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
                     var problem by remember(video) { mutableStateOf(false) }
                     if (problem) {
@@ -76,9 +80,12 @@ fun ReelPreview(video: Uri, title: String, onInstagram: () -> Unit, onSend: () -
                     MetalButton(onClick = onInstagram, modifier = Modifier.weight(1f)) { Text("Instagram") }
                 }
             }
-        }
     }
 }
+
+/** Keeps taps and swipes from reaching the card underneath. */
+internal fun Modifier.coverPage() = pointerInput(Unit) { detectTapGestures { } }
+    .pointerInput(Unit) { detectHorizontalDragGestures { change, _ -> change.consume() } }
 
 /** Plays a video over and over, and lets go of the player when it leaves the screen. */
 private class LoopingVideo(context: Context, private val video: Uri, private val onProblem: () -> Unit) :

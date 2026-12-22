@@ -470,7 +470,7 @@ fun CardScreen(
 
     capturing?.let { slot ->
         BackHandler { capturing = null }
-        Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
+        Box(Modifier.fillMaxSize().coverPage()) {
             CaptureScreen(
                 onPhoto = { uri, frame ->
                     capturing = null
@@ -765,6 +765,8 @@ fun CardPagerScreen(
     LaunchedEffect(pager.settledPage) { onPageChange(list[pager.settledPage]) }
     HorizontalPager(state = pager, key = { list[it] }) { page ->
         val id = list[page]
+        // One box per page: the camera and videos open on top of the card, not beside it
+        Box(Modifier.fillMaxSize()) {
         CardScreen(
             id = id,
             onAdjust = { back -> onAdjust(id, back) },
@@ -774,5 +776,6 @@ fun CardPagerScreen(
             onShowPlayer = onShowPlayer,
             position = if (list.size > 1) "${page + 1} of ${list.size}" else null,
         )
+        }
     }
 }
