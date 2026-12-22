@@ -218,36 +218,67 @@ object SpinReel {
 
         // ---- STRIKE III CARDS ----
 
+        /** The name leans like the bars, and its III is three bars. Cast metal: shadow, lit edge, face, one shine. */
         private fun words(c: Canvas, t: Float) {
             val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = bebas; textSize = 176f }
             val base = 618f
+            val high = 123f
+            val slope = .219f
             val name = "STRIKE "
             val nameW = p.measureText(name)
-            val iW = p.measureText("I")
-            var x = -(nameW + iW * 3 + 16f) / 2
+            val barW = 27f
+            val gap = 13f
+            val total = nameW + barW * 3 + gap * 2
+            val x = -total / 2 - slope * high / 2
+            val pass = seg(t, WORDS + 1.3f, WORDS + 2.1f)
+
+            fun lean(y: Float) {
+                c.translate(slope * y, 0f)
+                c.skew(-slope, 0f)
+            }
+            fun metal(dy: Float, stops: IntArray, put: (Float, Float) -> Unit) {
+                p.shader = null
+                p.color = 0x8C000000.toInt()
+                put(3f, dy + 6f)
+                p.color = 0xFFFFFFFF.toInt()
+                put(0f, dy)
+                p.shader = LinearGradient(0f, base - high + dy, 0f, base + dy, stops, STOPS, Shader.TileMode.CLAMP)
+                put(1.5f, dy + 2f)
+                if (pass > 0f && pass < 1f) {
+                    val at = x - 130f + (total + 260f) * pass
+                    p.shader = LinearGradient(at - 90f, 0f, at + 90f, 0f, intArrayOf(0x00FFFFFF, 0xE6FFFFFF.toInt(), 0x00FFFFFF), null, Shader.TileMode.CLAMP)
+                    put(1.5f, dy + 2f)
+                }
+                p.shader = null
+            }
+
             val up = easeOut(seg(t, WORDS, WORDS + .5f))
             if (up > 0f) {
                 c.save()
-                c.clipRect(-540f, base - 150f, 540f, base + 6f)
-                p.color = 0xFFF1F3F5.toInt()
-                c.drawText(name, x, base + 160f * (1 - up), p)
-                x += nameW
+                c.clipRect(-540f, base - 150f, 540f, base + 14f)
+                lean(base)
+                metal(170f * (1 - up), SILVER) { dx, dy -> c.drawText(name, x + dx, base + dy, p) }
                 for (i in 0..2) {
                     val q = easeOut(seg(t, WORDS + .2f + i * .12f, WORDS + .6f + i * .12f))
-                    p.shader = LinearGradient(0f, base - 125f, 0f, base, if (i == 2) GOLD else SILVER, STOPS, Shader.TileMode.CLAMP)
-                    c.drawText("I", x + i * (iW + 8f), base + 160f * (1 - q), p)
+                    val bx = x + nameW + i * (barW + gap)
+                    metal(170f * (1 - q), if (i == 2) GOLD else SILVER) { dx, dy -> c.drawRect(bx + dx, base - high + dy, bx + dx + barW, base + dy, p) }
                 }
-                p.shader = null
                 c.restore()
             }
             val k = easeOut(seg(t, WORDS + .7f, WORDS + 1.25f))
             if (k > 0f) {
+                val y = base + 92f
                 p.textSize = 66f
-                p.color = ((k * 255).toInt() shl 24) or 0xD4A531
-                val gap = 40f + 16f * (1 - k)
+                p.color = 0xFFFFFFFF.toInt()
+                p.alpha = (k * 255).toInt()
+                p.shader = LinearGradient(0f, y - 46f, 0f, y, GOLD, STOPS, Shader.TileMode.CLAMP)
+                val space = 40f + 16f * (1 - k)
                 val widths = "CARDS".map { p.measureText(it.toString()) }
-                var cx = -(widths.sum() + gap * 4) / 2
-                "CARDS".forEachIndexed { i, ch -> c.drawText(ch.toString(), cx, base + 86f, p); cx += widths[i] + gap }
+                var cx = -(widths.sum() + space * 4) / 2 - 5f
+                c.save()
+                lean(y)
+                "CARDS".forEachIndexed { i, ch -> c.drawText(ch.toString(), cx, y, p); cx += widths[i] + space }
+                c.restore()
             }
         }
     }

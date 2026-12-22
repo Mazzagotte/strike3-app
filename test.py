@@ -33,18 +33,17 @@ sh(f"adb push s.db /data/local/tmp/; adb shell 'cat /data/local/tmp/s.db | run-a
 adb('logcat -c'); start(18); shot('collection')
 adb('emu sensor set acceleration 3:9:2'); time.sleep(3); shot('tilted')
 tap('1/1'); shot('filter'); tap('1/1'); 
-tap('Add',4); shot('add'); tap('Close')
-tap('Value'); shot('value'); tap('Stats'); shot('stats'); tap('Cards')
-tap('Sample Slugger',4); shot('card'); tap('Put in the display case')
-adb('shell input swipe 500 1800 500 700 400'); time.sleep(2); shot('card-lower')
-tap('Back'); 
+tap("Add",4); shot("add"); tap("Close")
+def back(w=2): adb('shell input keyevent BACK'); time.sleep(w)
+tap('Value',last=True); tap('Cards',last=True)
+tap('Sample Slugger',4); shot('card'); tap('Put in the display case'); back()
 for nme in ('Sample Captain','Sample Prospect'):
-    tap(nme,3); tap('Put in the display case'); tap('Back')
-tap('Display case',4); shot('case'); tap('Show them off',5); shot('showcase'); adb('shell input keyevent BACK'); time.sleep(1); tap('Back')
+    tap(nme,4); tap('Put in the display case'); back()
+tap('Display case',4); shot('case'); tap('Show them off',5); shot('showcase'); adb('shell input tap 540 1000'); time.sleep(2); shot('showcase-back'); back(); back()
 tap('Chase list'); shot('chase-empty'); tap('Add a card to chase'); shot('chase-add')
-tap('Player',1); adb('shell input text "Sample%sLefty"'); time.sleep(1); adb('shell input keyevent BACK'); time.sleep(1); tap('Save'); shot('chase-found'); tap('Back')
-tap('Settings'); shot('settings'); tap('Back')
-tap('Sample Slugger',4)
+tap('Player',2); adb('shell input text "Sample%sLefty"'); time.sleep(1); back(1); tap('Save'); shot('chase-found'); back()
+tap('Settings'); shot('settings'); back()
+tap('Sample Slugger',4); adb('shell input swipe 500 1800 500 900 500'); time.sleep(2)
 tap('Spin Reel',5); shot('reel-working')
 for _ in range(60):
     time.sleep(5); v=adb("shell ls '/sdcard/Movies/Strike\\ III'") 

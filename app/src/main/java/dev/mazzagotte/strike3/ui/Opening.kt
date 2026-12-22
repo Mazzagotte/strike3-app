@@ -243,7 +243,7 @@ internal class BarsScene(private val m: Moves) {
         if (a <= 0f || a >= 1f) return
         drawCircle(
             Color(0xFFFFD682).copy(alpha = (1 - a) * (1 - a) * .8f),
-            60f + easeOut(a) * 900f, along(2, .6f), style = Stroke(26f * (1 - a) + 1f),
+            60f + easeOut(a) * 900f, Offset.Zero, style = Stroke(26f * (1 - a) + 1f),
         )
     }
 
