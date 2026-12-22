@@ -1,0 +1,79 @@
+12-22 13:52:30.791  5735  6366 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-22 13:52:39.587  6548  6548 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 13:52:39.591  6548  6548 I AndroidRuntime: Using default boot image
+12-22 13:52:39.591  6548  6548 I AndroidRuntime: Leaving lock profiling enabled
+12-22 13:52:39.702  6548  6548 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 13:52:40.830  6548  6548 D AndroidRuntime: Shutting down VM
+12-22 13:52:41.725  6568  6568 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 13:52:41.729  6568  6568 I AndroidRuntime: Using default boot image
+12-22 13:52:41.729  6568  6568 I AndroidRuntime: Leaving lock profiling enabled
+12-22 13:52:41.801  6568  6568 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 13:52:42.903  6568  6568 D AndroidRuntime: Shutting down VM
+12-22 13:52:49.407  5735  6602 W DynamiteModule: Local module descriptor class for com.google.android.gms.vision.dynamite.ocr not found.
+12-22 13:52:49.408  5735  6602 I DynamiteModule: Considering local module com.google.android.gms.vision.dynamite.ocr:0 and remote module com.google.android.gms.vision.dynamite.ocr:0
+12-22 13:52:49.408  5735  6602 W DynamiteModule: Local module descriptor class for com.google.android.gms.vision.ocr not found.
+12-22 13:52:49.408  5735  6602 I DynamiteModule: Considering local module com.google.android.gms.vision.ocr:0 and remote module com.google.android.gms.vision.ocr:0
+12-22 13:52:49.415  5735  6602 W DynamiteModule: Local module descriptor class for com.google.android.gms.vision.dynamite.ocr not found.
+12-22 13:52:49.415  5735  6602 I DynamiteModule: Considering local module com.google.android.gms.vision.dynamite.ocr:0 and remote module com.google.android.gms.vision.dynamite.ocr:0
+12-22 13:52:49.416  5735  6602 W DynamiteModule: Local module descriptor class for com.google.android.gms.vision.ocr not found.
+12-22 13:52:49.416  5735  6602 I DynamiteModule: Considering local module com.google.android.gms.vision.ocr:0 and remote module com.google.android.gms.vision.ocr:0
+12-22 13:52:49.602  5735  6625 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-22 13:52:49.636  5735  6633 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: mlkit.barcode.ui:0
+12-22 13:52:49.668  5735  6633 I ChimeraConfigurator: Detected pending changes for urgent request: [mlkit.barcode.ui]. Pending module sets: container:2318189190800+mlkit.barcode.ui+vision.barcode,tflite_dynamite:2640104055100800+tflite_dynamite
+12-22 13:52:49.689  5735  6633 W ZappDownloader: No successful module downloads for requested features [mlkit.barcode.ui].
+12-22 13:52:49.693  5735  6633 I GmsDebugLogger: [83] 1 [mlkit.barcode.ui]
+12-22 13:52:49.949  5735  5826 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-22 13:52:50.260  6660  6660 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 13:52:50.264  6660  6660 I AndroidRuntime: Using default boot image
+12-22 13:52:50.264  6660  6660 I AndroidRuntime: Leaving lock profiling enabled
+12-22 13:52:50.352  6660  6660 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 13:52:51.436  6660  6660 D AndroidRuntime: Shutting down VM
+12-22 13:52:55.360  6687  6687 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 13:52:55.363  6687  6687 I AndroidRuntime: Using default boot image
+12-22 13:52:55.363  6687  6687 I AndroidRuntime: Leaving lock profiling enabled
+12-22 13:52:55.434  6687  6687 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 13:52:56.479  6687  6687 D AndroidRuntime: Shutting down VM
+12-22 13:52:59.394  6725  6725 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 13:52:59.396  6725  6725 I AndroidRuntime: Using default boot image
+12-22 13:52:59.396  6725  6725 I AndroidRuntime: Leaving lock profiling enabled
+12-22 13:52:59.469  6725  6725 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 13:53:00.554  6725  6725 D AndroidRuntime: Shutting down VM
+12-22 13:53:07.678  5735  6764 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-22 13:53:14.023  4985  4985 W DynamiteModule: Local module descriptor class for com.google.mlkit.dynamite.text.latin not found.
+12-22 13:53:14.153  4985  6825 W DynamiteModule: Local module descriptor class for com.google.android.gms.vision.ocr not found.
+12-22 13:53:14.153  4985  6825 I DynamiteModule: Considering local module com.google.android.gms.vision.ocr:0 and remote module com.google.android.gms.vision.ocr:0
+12-22 13:53:14.167  4985  6825 W DynamiteModule: Local module descriptor class for com.google.android.gms.vision.ocr not found.
+12-22 13:53:14.167  4985  6825 I DynamiteModule: Considering local module com.google.android.gms.vision.ocr:0 and remote module com.google.android.gms.vision.ocr:0
+12-22 13:53:14.266  4985  4985 E MobileVisionBase: com.google.mlkit.common.MlKitException: Waiting for the text optional module to be downloaded. Please wait.
+12-22 13:53:14.266  4985  4985 E MobileVisionBase: 	at com.google.mlkit.vision.text.internal.zzd.zzb(com.google.android.gms:play-services-mlkit-text-recognition-common@@19.1.0:45)
+12-22 13:53:14.266  4985  4985 E MobileVisionBase: 	at com.google.mlkit.vision.text.internal.TextRecognizerTaskWithResource.load(com.google.android.gms:play-services-mlkit-text-recognition-common@@19.1.0:1)
+12-22 13:53:14.266  4985  4985 E MobileVisionBase: 	at com.google.mlkit.common.sdkinternal.ModelResource.zza(com.google.mlkit:common@@18.11.0:4)
+12-22 13:53:14.266  4985  4985 E MobileVisionBase: 	at com.google.mlkit.common.sdkinternal.zzn.run(Unknown Source:10)
+12-22 13:53:14.266  4985  4985 E MobileVisionBase: 	at com.google.mlkit.common.sdkinternal.zzt.run(com.google.mlkit:common@@18.11.0:2)
+12-22 13:53:14.266  4985  4985 E MobileVisionBase: 	at com.google.mlkit.common.sdkinternal.MlKitThreadPool.zze(com.google.mlkit:common@@18.11.0:4)
+12-22 13:53:14.266  4985  4985 E MobileVisionBase: 	at com.google.mlkit.common.sdkinternal.MlKitThreadPool.zzc(com.google.mlkit:common@@18.11.0:1)
+12-22 13:53:14.266  4985  4985 E MobileVisionBase: 	at com.google.mlkit.common.sdkinternal.zzi.run(Unknown Source:2)
+12-22 13:53:14.266  4985  4985 E MobileVisionBase: 	at com.google.mlkit.common.sdkinternal.MlKitThreadPool.zzd(com.google.mlkit:common@@18.11.0:2)
+12-22 13:53:14.266  4985  4985 E MobileVisionBase: 	at com.google.mlkit.common.sdkinternal.zzk.run(Unknown Source:2)
+12-22 13:53:14.416  5735  6829 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-22 13:53:14.464  5735  6829 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000004/DynamiteModulesC.apk Binary XML file line #15
+12-22 13:53:14.551  4985  6834 W DynamiteModule: Local module descriptor class for com.google.android.gms.vision.ocr not found.
+12-22 13:53:14.552  4985  6834 I DynamiteModule: Considering local module com.google.android.gms.vision.ocr:0 and remote module com.google.android.gms.vision.ocr:0
+12-22 13:53:14.553  4985  6834 W DynamiteModule: Local module descriptor class for com.google.android.gms.vision.ocr not found.
+12-22 13:53:14.553  4985  6834 I DynamiteModule: Considering local module com.google.android.gms.vision.ocr:0 and remote module com.google.android.gms.vision.ocr:0
+12-22 13:53:14.609  4985  4985 E MobileVisionBase: com.google.mlkit.common.MlKitException: Waiting for the text optional module to be downloaded. Please wait.
+12-22 13:53:14.609  4985  4985 E MobileVisionBase: 	at com.google.mlkit.vision.text.internal.zzd.zzb(com.google.android.gms:play-services-mlkit-text-recognition-common@@19.1.0:45)
+12-22 13:53:14.609  4985  4985 E MobileVisionBase: 	at com.google.mlkit.vision.text.internal.TextRecognizerTaskWithResource.load(com.google.android.gms:play-services-mlkit-text-recognition-common@@19.1.0:1)
+12-22 13:53:14.609  4985  4985 E MobileVisionBase: 	at com.google.mlkit.common.sdkinternal.ModelResource.zza(com.google.mlkit:common@@18.11.0:4)
+12-22 13:53:14.609  4985  4985 E MobileVisionBase: 	at com.google.mlkit.common.sdkinternal.zzn.run(Unknown Source:10)
+12-22 13:53:14.609  4985  4985 E MobileVisionBase: 	at com.google.mlkit.common.sdkinternal.zzt.run(com.google.mlkit:common@@18.11.0:2)
+12-22 13:53:14.609  4985  4985 E MobileVisionBase: 	at com.google.mlkit.common.sdkinternal.MlKitThreadPool.zze(com.google.mlkit:common@@18.11.0:4)
+12-22 13:53:14.609  4985  4985 E MobileVisionBase: 	at com.google.mlkit.common.sdkinternal.MlKitThreadPool.zzc(com.google.mlkit:common@@18.11.0:1)
+12-22 13:53:14.609  4985  4985 E MobileVisionBase: 	at com.google.mlkit.common.sdkinternal.zzi.run(Unknown Source:2)
+12-22 13:53:14.609  4985  4985 E MobileVisionBase: 	at com.google.mlkit.common.sdkinternal.MlKitThreadPool.zzd(com.google.mlkit:common@@18.11.0:2)
+12-22 13:53:14.609  4985  4985 E MobileVisionBase: 	at com.google.mlkit.common.sdkinternal.zzk.run(Unknown Source:2)
+12-22 13:53:32.067  6843  6843 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 13:53:32.070  6843  6843 I AndroidRuntime: Using default boot image
+12-22 13:53:32.070  6843  6843 I AndroidRuntime: Leaving lock profiling enabled
+12-22 13:53:32.172  6843  6843 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 13:53:33.233  6843  6843 D AndroidRuntime: Shutting down VM

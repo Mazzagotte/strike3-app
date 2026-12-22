@@ -1,0 +1,5 @@
+-rw-r--r-- 1 runner runner  3048643 Dec 22 13:49 new.apk
+-rw-r--r-- 1 runner runner 65361741 Dec 22 13:49 old.apk
+V2 Signer: certificate SHA-256 digest: 21b7eb3a743418f1ce2b8035d3f19fb9f49245df13970ea2f06ba4fb49ef9d4c
+V2 Signer: certificate SHA-256 digest: 21b7eb3a743418f1ce2b8035d3f19fb9f49245df13970ea2f06ba4fb49ef9d4c
+package: name='dev.mazzagotte.strike3' versionCode='1' versionName='1.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
