@@ -43,7 +43,9 @@ def errs(name):
 def texts():
     adb('shell uiautomator dump /sdcard/u.xml'); return [t for t in re.findall(r'text="([^"]+)"',adb('shell cat /sdcard/u.xml')) if t.strip()]
 
-adb('logcat -c'); start(16); shot('before')
+adb('logcat -c'); adb('shell settings put global hide_error_dialogs 1'); start(16)
+if any('responding' in x for x in texts()): tap('Wait',5)
+shot('before')
 tap('Sample Slugger',4); adb('shell input swipe 540 1500 540 1200 400'); tap('Straighten or crop',4); shot('open')
 adb('shell input swipe 108 428 330 760 900'); time.sleep(1); shot('corner-tl')
 adb('shell input swipe 985 1680 800 1500 900'); time.sleep(1); shot('corner-br')
