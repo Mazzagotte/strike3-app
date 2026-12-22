@@ -160,19 +160,10 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val decoded = withContext(Dispatchers.IO) { PhotoTools.decode(getApplication<Application>(), uri) }
                 val transparent = withContext(Dispatchers.Default) { PhotoTools.hasTransparency(decoded) }
-                val bmp = withContext(Dispatchers.Default) {
-                    when {
-                        transparent -> decoded
-                        frame != null -> PhotoTools.autoTrim(PhotoTools.cropToFrame(decoded, frame))
-                        else -> PhotoTools.autoTrim(decoded)
-                    }
-                }
+                busy = "Straightening the card…"
+                val (bmp, turn) = if (transparent) decoded to 0 else straighten(decoded, frame)
                 source = bmp
-                // Auto-rotate so the card's printed text reads upright
-                busy = "Checking which way is up…"
-                val turn = try { CardReader.detectRotation(bmp) } catch (_: Exception) { 0 }
                 if (turn != 0) {
-                    rotation = turn
                     note = (if (turn == 180) "Flipped right side up" else if (turn == 90) "Turned right" else "Turned left") + " so the card reads upright. Use the rotate buttons if that's wrong."
                 }
                 if (transparent) {

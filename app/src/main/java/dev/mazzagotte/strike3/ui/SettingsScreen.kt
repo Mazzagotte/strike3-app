@@ -47,7 +47,7 @@ import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(onFixPhotos: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val repo = remember { (context.applicationContext as Strike3App).repo }
     val status by repo.backupStatus.collectAsState()
@@ -200,6 +200,14 @@ fun SettingsScreen(onBack: () -> Unit) {
                     onClick = { restore.launch(arrayOf("application/json", "application/octet-stream", "*/*")) },
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Restore from backup file") }
+            }
+
+            Section("Straighten my photos") {
+                Text(
+                    "Checks every front and back, then shows you which ones it would turn, level or trim. Nothing changes until you say so.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                MetalButton(onClick = onFixPhotos, modifier = Modifier.fillMaxWidth()) { Text("Check my photos") }
             }
 
             Section("Help the card reader") {

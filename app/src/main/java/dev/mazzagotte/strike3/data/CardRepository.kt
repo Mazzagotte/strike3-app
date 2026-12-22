@@ -97,7 +97,9 @@ class CardRepository(private val context: Context) {
     }
 
     private fun printKeyOf(c: Card) =
-        listOf(c.cutoutPath, c.sourcePath, EditParams.fromJson(c.editParams).rotation.toString(), c.backPath, "v1").joinToString("|")
+        listOf(c.cutoutPath, c.sourcePath, EditParams.fromJson(c.editParams).rotation.toString(), c.backPath, "v1").joinToString("|") +
+            // A re-cropped photo gets a new print; ones never adjusted keep theirs
+            listOfNotNull(SourceStore.adjustOf(c.sourcePath), SourceStore.adjustOf(c.backPath)).joinToString("") { "|" + it.toJson() }
 
     private fun frontPrint(c: Card): ByteArray? {
         // The front photo turned the way it was set (framed like a "Do I have this?" photo), else the cut-out

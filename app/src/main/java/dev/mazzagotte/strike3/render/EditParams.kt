@@ -3,6 +3,9 @@ package dev.mazzagotte.strike3.render
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -80,15 +83,40 @@ object SourceStore {
         return file.absolutePath
     }
 
-    fun load(path: String?): Bitmap? {
+    fun load(path: String?): Bitmap? = loadRaw(path)?.let { b -> adjustOf(path)?.let { PhotoFix.apply(b, it) } ?: b }
+
+    /** The photo as it was saved, without its adjustment. */
+    fun loadRaw(path: String?): Bitmap? {
         if (path.isNullOrBlank()) return null
         val f = File(path)
         if (!f.exists()) return null
         return BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inMutable = true })
     }
 
+    // ---- Turn, level and crop, kept in a small file beside the photo ----
+
+    /** Goes up whenever an adjustment changes, so pictures on screen know to reload. */
+    var version by mutableIntStateOf(0)
+        private set
+
+    private fun adjustFile(path: String) = File("$path.fix")
+
+    fun adjustOf(path: String?): Adjust? {
+        if (path.isNullOrBlank()) return null
+        val f = adjustFile(path)
+        return if (f.exists()) runCatching { Adjust.fromJson(f.readText()) }.getOrNull() else null
+    }
+
+    fun saveAdjust(path: String, a: Adjust) {
+        if (a.isNothing) adjustFile(path).delete() else adjustFile(path).writeText(a.toJson())
+        version++
+    }
+
     /** Smaller copy for thumbnails (decodes at roughly [maxSide] instead of full size). */
-    fun loadScaled(path: String?, maxSide: Int): Bitmap? {
+    fun loadScaled(path: String?, maxSide: Int): Bitmap? =
+        loadRawScaled(path, maxSide)?.let { b -> adjustOf(path)?.let { PhotoFix.apply(b, it) } ?: b }
+
+    fun loadRawScaled(path: String?, maxSide: Int): Bitmap? {
         if (path.isNullOrBlank() || !File(path).exists()) return null
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(path, bounds)
@@ -98,6 +126,9 @@ object SourceStore {
     }
 
     fun delete(path: String?) {
-        if (!path.isNullOrBlank()) File(path).delete()
+        if (!path.isNullOrBlank()) {
+            File(path).delete()
+            adjustFile(path).delete()
+        }
     }
 }

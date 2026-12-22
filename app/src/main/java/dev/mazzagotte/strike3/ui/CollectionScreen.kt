@@ -426,14 +426,14 @@ fun CardImage(card: Card, maxSide: Int, modifier: Modifier = Modifier, preferPos
 /** An app-private photo (front, back), shown whole on a dark background. */
 @Composable
 fun PhotoImage(path: String?, turn: Int, maxSide: Int, modifier: Modifier = Modifier) {
-    val bmp by produceState<Bitmap?>(initialValue = null, path, turn, maxSide) {
+    val bmp by produceState<Bitmap?>(initialValue = null, path, turn, maxSide, SourceStore.version) {
         value = withContext(Dispatchers.IO) {
             SourceStore.loadScaled(path, maxSide)?.let { PhotoTools.rotate(it, turn) }
         }
     }
     Box(modifier.background(Color(0xFF15181C)), contentAlignment = Alignment.Center) {
         bmp?.let {
-            Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(8.dp))
+            Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(if (maxSide <= 360) 3.dp else 8.dp))
         } ?: Text("III", color = Muted, fontFamily = Bebas, fontSize = 22.sp)
     }
 }

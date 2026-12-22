@@ -96,6 +96,7 @@ import kotlinx.coroutines.launch
 import android.widget.Toast
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.CropRotate
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.sp
@@ -114,6 +115,8 @@ fun CardScreen(
     onEditPost: (Card) -> Unit,
     onBack: () -> Unit,
     onShowPlayer: (String) -> Unit = {},
+    /** Turn, level and crop the front or (true) the back */
+    onAdjust: (Boolean) -> Unit = {},
     /** "3 of 12" when swiping through search results */
     position: String? = null,
 ) {
@@ -214,7 +217,7 @@ fun CardScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
-                CardViewer(c)
+                CardViewer(c, onAdjust)
                 working?.let {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator()
@@ -542,7 +545,7 @@ private enum class Side(val label: String) { FRONT("Front"), BACK("Back"), POST(
  * (drag to look around while zoomed), double-tap to zoom back out.
  */
 @Composable
-private fun CardViewer(c: Card) {
+private fun CardViewer(c: Card, onAdjust: (Boolean) -> Unit) {
     val sides = listOfNotNull(
         Side.FRONT.takeIf { c.sourcePath != null },
         Side.BACK.takeIf { c.backPath != null },
@@ -611,6 +614,12 @@ private fun CardViewer(c: Card) {
         if (sides.size > 1) {
             SlantTabs(sides, side, { it.label }, Modifier.fillMaxWidth()) { side = it }
         }
+        if (side != Side.POST) {
+            TextButton(onClick = { onAdjust(side == Side.BACK) }) {
+                Icon(Icons.Filled.CropRotate, null, modifier = Modifier.size(20.dp))
+                Text("  Straighten or crop")
+            }
+        }
         Text(
             if (Side.BACK in sides) "Tap to flip · pinch to zoom · double-tap to reset" else "Pinch to zoom · double-tap to reset",
             style = MaterialTheme.typography.bodySmall,
@@ -630,6 +639,7 @@ fun CardPagerScreen(
     onEditPost: (Card) -> Unit,
     onBack: () -> Unit,
     onShowPlayer: (String) -> Unit,
+    onAdjust: (Long, Boolean) -> Unit,
 ) {
     val list = if (startId in ids) ids else listOf(startId)
     val pager = rememberPagerState(initialPage = list.indexOf(startId)) { list.size }
@@ -638,6 +648,7 @@ fun CardPagerScreen(
         val id = list[page]
         CardScreen(
             id = id,
+            onAdjust = { back -> onAdjust(id, back) },
             onEdit = { onEdit(id) },
             onEditPost = onEditPost,
             onBack = onBack,

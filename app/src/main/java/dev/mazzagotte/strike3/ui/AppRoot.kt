@@ -30,6 +30,10 @@ sealed interface Screen {
     /** "Do I have this?": photo of a card -> matches in the collection. */
     data object Lookup : Screen
     data object DisplayCase : Screen
+    /** Turn, level and crop one photo */
+    data class AdjustPhoto(val id: Long, val back: Boolean) : Screen
+    /** Straighten the whole collection */
+    data object FixPhotos : Screen
     data object Chase : Screen
 }
 
@@ -56,6 +60,7 @@ fun AppRoot(
     collection: CollectionViewModel = viewModel(),
     batch: BatchViewModel = viewModel(),
     lookup: LookupViewModel = viewModel(),
+    fixPhotos: FixPhotosViewModel = viewModel(),
 ) {
     BackHandler(enabled = nav.canGoBack) { nav.back() }
     var adding by remember { mutableStateOf(false) }
@@ -139,6 +144,7 @@ fun AppRoot(
                 },
             )
             is Screen.CardView -> CardPagerScreen(
+                onAdjust = { id, back -> nav.go(Screen.AdjustPhoto(id, back)) },
                 ids = s.ids,
                 startId = s.id,
                 // Remember which card is showing, so coming back from editing lands on it
@@ -154,7 +160,9 @@ fun AppRoot(
                     nav.resetTo(Screen.Collection)
                 },
             )
-            Screen.Settings -> SettingsScreen(onBack = nav::back)
+            Screen.Settings -> SettingsScreen(onFixPhotos = { nav.go(Screen.FixPhotos) }, onBack = nav::back)
+            is Screen.AdjustPhoto -> AdjustScreen(s.id, s.back, onDone = nav::back)
+            Screen.FixPhotos -> FixPhotosScreen(fixPhotos, onAdjust = { id, back -> nav.go(Screen.AdjustPhoto(id, back)) }, onBack = nav::back)
             Screen.Lookup -> LookupScreen(
                 vm = lookup,
                 onOpen = { id, ids -> nav.go(Screen.CardView(id, ids)) },
