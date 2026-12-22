@@ -1,0 +1,5 @@
+RESULT 60 photos: tilt off 0, holder cut 0, loose 14, left alone 12, tab right 24 of 33, 79 ms each
+REAL 0 tilt -1.1 box Box(l=0.0036231885, t=0.0075376886, r=0.98913044, b=0.99246234) tab 0
+REAL 1 tilt 0.0 box Box(l=0.0036231885, t=0.022613065, r=0.95289856, b=0.9723618) tab 0
+REAL 2 tilt -1.1 box Box(l=0.018115941, t=0.0075376886, r=0.98188406, b=0.99246234) tab 0
+REAL 3 tilt 0.8 box Box(l=0.0034965035, t=0.024509804, r=0.9895105, b=0.9852941) tab 3
