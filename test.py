@@ -1,6 +1,8 @@
 import subprocess as sp, time, re, os
 P='dev.mazzagotte.strike3'
-def sh(c,**k): return sp.run(c,shell=True,capture_output=True,**k).stdout
+def sh(c,**k):
+    try: return sp.run(c,shell=True,capture_output=True,timeout=60,**k).stdout
+    except sp.TimeoutExpired: print('TIMEOUT',c[:60],flush=True); return b''
 def adb(c): return sh('adb '+c).decode(errors='ignore')
 n=0
 def shot(name):
@@ -30,25 +32,16 @@ for i,(pl,y,s,pa,se,num,a,r,v) in enumerate(rows):
     sp.run(['sqlite3','s.db',f"INSERT INTO cards(player,year,setName,parallel,serial,team,isAuto,isRookie,isPatch,dateAcquired,pricePaid,posted,notes,createdAt,sourcePath,backPath,currentValue,needsReview,cardNumber,scanText,frontPrint,backPrint,printKey,unsureFields) VALUES('{pl}','{y}','{s}','{pa}','{se}','Yankees',{a},{r},0,'','',0,'',{1700000000000-i*1000},'{D}f{i}.jpg','{D}b{i}.jpg','{v}',0,'{num}','','','','','');"])
 sh('sqlite3 s.db "PRAGMA wal_checkpoint(TRUNCATE);"')
 sh(f"adb push s.db /data/local/tmp/; adb shell 'cat /data/local/tmp/s.db | run-as {P} sh -c \"cat > databases/strike3.db; rm -f databases/strike3.db-wal databases/strike3.db-shm\"'")
-adb('logcat -c'); start(18); shot('collection')
-adb('emu sensor set acceleration 3:9:2'); time.sleep(3); shot('tilted')
-tap('1/1'); shot('filter'); tap('1/1'); 
-tap("Add",4); shot("add"); tap("Close")
 def back(w=2): adb('shell input keyevent BACK'); time.sleep(w)
-tap('Value',last=True); tap('Cards',last=True)
-tap('Sample Slugger',4); shot('card'); tap('Put in the display case'); back()
-for nme in ('Sample Captain','Sample Prospect'):
-    tap(nme,4); tap('Put in the display case'); back()
-tap('Display case',4); shot('case'); tap('Show them off',5); shot('showcase'); adb('shell input tap 540 1000'); time.sleep(2); shot('showcase-back'); back(); back()
-tap('Chase list'); shot('chase-empty'); tap('Add a card to chase'); shot('chase-add')
-tap('Player',2); adb('shell input text "Sample%sLefty"'); time.sleep(1); back(1); tap('Save'); shot('chase-found'); back()
-tap('Settings'); shot('settings'); back()
+adb('logcat -c'); start(18)
+tap('Chase list'); shot('chase-empty'); tap('Add a card to chase'); tap('Player',2); adb('shell input text "Sample%sLefty"'); time.sleep(1); shot('chase-add'); back(1); tap('Save'); shot('chase-found'); back()
 tap('Sample Slugger',4); adb('shell input swipe 500 1800 500 900 500'); time.sleep(2)
-tap('Spin Reel',5); shot('reel-working')
-for _ in range(60):
-    time.sleep(5); v=adb("shell ls '/sdcard/Movies/Strike\\ III'") 
-    if '.mp4' in v and 'pending' not in v and not v.startswith('.'): break
-time.sleep(4); shot('reel-shared'); print(adb("shell ls -la /sdcard/Movies/Strike\\ III"))
-f=[l for l in adb("shell ls -a /sdcard/Movies/Strike\\ III").split('\n') if '.mp4' in l]
+tap('Spin Reel',5)
+for i in range(70):
+    time.sleep(8); v=adb("shell ls -la '/sdcard/Movies/Strike\\ III'")
+    if i%6==0: shot(f'reel{i}'); print(i,v,flush=True)
+    if '.mp4' in v and 'pending' not in v: break
+shot('reel-shared')
+f=[l for l in adb("shell ls -a '/sdcard/Movies/Strike\\ III'").split('\n') if '.mp4' in l]; print(f)
 if f: open('out/reel.mp4','wb').write(sh(f"adb exec-out 'cat \"/sdcard/Movies/Strike III/{f[0].strip()}\"'"))
-open('out/crash.txt','w').write(adb('logcat -d -s AndroidRuntime:E'))
+open('out/crash.txt','w').write(adb('logcat -d -s AndroidRuntime:E')); open('out/log.txt','w').write('\n'.join(l for l in adb('logcat -d').split('\n') if re.search('strike3|Codec|C2Soft|Muxer|lowmem|BufferQueue',l))[-60000:])
