@@ -205,8 +205,8 @@ fun FixPhotosScreen(vm: FixPhotosViewModel, onAdjust: (Long, Boolean) -> Unit, o
                         TextButton(onClick = { vm.setAll(!all) }) { Text(if (all) "Pick none" else "Pick all") }
                     }
                     if (unsure > 0) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SlantChip(!vm.unsureOnly, { vm.unsureOnly = false }) { Text("All") }
-                        SlantChip(vm.unsureOnly, { vm.unsureOnly = true }) { Text("Not sure ($unsure)") }
+                        SlantChip(!vm.unsureOnly, { vm.unsureOnly = false }, { Text("All") })
+                        SlantChip(vm.unsureOnly, { vm.unsureOnly = true }, { Text("Not sure ($unsure)") })
                     }
                 }
             }
