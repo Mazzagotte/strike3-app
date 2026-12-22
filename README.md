@@ -19,9 +19,12 @@ shoot a card, drop it on the branded post template, log it, and share it to Inst
 **Pack Rip**
 - Next to Spin Reel: the card is pulled from a Strike III foil pack, spins to its front, then its back. 1/1s get the gold pack. The last thing to land is the serial number, or AUTO / RELIC / ROOKIE if it isn't numbered. Code: `render/PackRip.kt`; pack art in `res/drawable-nodpi`.
 
+**Replacing a photo**
+- Card page > Replace photo (front or back, whichever is showing): take or pick a new one, see old and new side by side, then Use new, Retake or Keep old. Details stay; a finished post can be remade with the new photo.
+
 **Straight photos**
 - The holder's four corners are found and squared up like a scan (corrects the camera angle), then the card is turned upright: by the printed text first, then by the III tab. Code: `render/CardFinder.kt`, `render/PhotoFix.kt`.
-- Straighten or crop (card page): drag the corners, turn, Auto, see the result, Reset. The saved photo isn't changed; the adjustment sits beside it as `<photo>.fix`.
+- Crop (card page): drag the corners, turn, Auto, see the result, Reset. The saved photo isn't changed; the adjustment sits beside it as `<photo>.fix`.
 - Settings > Straighten my photos: checks the whole collection and shows before and after to approve. Ones it isn't sure about start unpicked.
 
 **Display case**
