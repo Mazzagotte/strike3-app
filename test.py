@@ -44,28 +44,9 @@ def texts():
     adb('shell uiautomator dump /sdcard/u.xml'); return [t for t in re.findall(r'text="([^"]+)"',adb('shell cat /sdcard/u.xml')) if t.strip()]
 
 adb('logcat -c'); start(16); shot('before')
-
 tap('Sample Slugger',4); adb('shell input swipe 540 1500 540 1200 400'); tap('Straighten or crop',4); shot('open')
 adb('shell input swipe 108 428 330 760 900'); time.sleep(1); shot('corner-tl')
 adb('shell input swipe 985 1680 800 1500 900'); time.sleep(1); shot('corner-br')
 adb('shell input swipe 560 1100 660 1000 700'); time.sleep(1); shot('move')
 tap('Turn right',2); shot('crop-turned'); tap('Turn left',2); tap('Save',4); shot('saved')
 tap('Straighten or crop',4); shot('reopened'); tap('Reset',2); tap('Save',4); shot('reset-saved'); errs('app')
-adb('logcat -d'); keep=[x for x in l.split('\n') if re.search(r'FATAL|AndroidRuntime|NoSuchMethod|ClassNotFound|NoClassDef|VerifyError|MlKit|mlkit|DynamiteModule|SQLite.*rror',x)]
-    open(f'out/{name}-log.txt','w').write('\n'.join(keep)[-40000:]); adb('logcat -c')
-def texts():
-    adb('shell uiautomator dump /sdcard/u.xml'); return [t for t in re.findall(r'text="([^"]+)"',adb('shell cat /sdcard/u.xml')) if t.strip()]
-
-adb('logcat -c'); start(16); shot('before')
-tap('Settings',4); tap('Check my photos',8); shot('checking')
-for _ in range(25):
-    time.sleep(6); t=texts()
-    if not any('Checking' in x for x in t): break
-shot('found'); print('FOUND',t)
-adb('shell input swipe 540 1700 540 600 500'); time.sleep(2); shot('found2'); adb('shell input swipe 540 1700 540 600 500'); time.sleep(2); shot('found3')
-x=[v for v in texts() if v.strip().startswith('Fix ')]; print('BTN',x)
-if x: tap(x[0].strip(),8)
-shot('fixed'); print('AFTERFIX',texts()[:6]); back(); back(); time.sleep(2); shot('after')
-tap('Sample Slugger',4); adb('shell input swipe 540 1500 540 1200 400'); tap('Straighten or crop',4); shot('adjust'); tap('Turn right',2); shot('adjust-turned')
-adb('shell input swipe 300 600 420 760 400'); time.sleep(1); tap('Auto',12); shot('adjust-auto'); tap('Reset',2); shot('adjust-reset'); tap('Turn left',2); tap('Save',4); shot('saved'); errs('app')
-adb('logcat -d'); 
