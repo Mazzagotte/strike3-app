@@ -23,7 +23,7 @@ adb(f'shell run-as {P} mkdir -p files/sources')
 R=['r0','r1','r2','r3','s4','s9']
 names=['AARON JUDGE','AARON JUDGE','AARON JUDGE','AARON JUDGE','SAMPLE CAPTAIN','SAMPLE LEFTY']
 for i,r in enumerate(R):
-    sh(f"convert testdata/{r}.jpg -resize 1000x1000 -rotate {[0,4,0,0,90,0][i]} f{i}.jpg; convert testdata/s{20+i}.jpg -resize 1000x1000 b{i}.jpg")
+    sh(f"convert testdata/{r}.jpg -resize 1000x1000! -resize 720x1000! -background '#141416' -gravity center -extent 900x1200 -virtual-pixel edge -distort Perspective '90,100 90,100  810,100 830,130  810,1100 770,1110  90,1100 130,1095' -rotate {[0,3,0,90,0,0][i]} f{i}.jpg; convert testdata/s{20+i}.jpg -resize 1000x1000 b{i}.jpg")
     for s_ in ('f','b'):
         sh(f"adb push {s_}{i}.jpg /data/local/tmp/; adb shell 'cat /data/local/tmp/{s_}{i}.jpg | run-as {P} sh -c \"cat > files/sources/{s_}{i}.jpg\"'")
 for e in ('','-wal','-shm'):
@@ -46,9 +46,21 @@ def texts():
 adb('logcat -c'); adb('shell settings put global hide_error_dialogs 1'); start(16)
 if any('responding' in x for x in texts()): tap('Wait',5)
 shot('before')
-tap('Sample Slugger',4); adb('shell input swipe 540 1500 540 1200 400'); tap('Straighten or crop',4); shot('open')
-adb('shell input swipe 108 428 330 760 900'); time.sleep(1); shot('corner-tl')
-adb('shell input swipe 985 1680 800 1500 900'); time.sleep(1); shot('corner-br')
-adb('shell input swipe 560 1100 660 1000 700'); time.sleep(1); shot('move')
-tap('Turn right',2); shot('crop-turned'); tap('Turn left',2); tap('Save',4); shot('saved')
-tap('Straighten or crop',4); shot('reopened'); tap('Reset',2); tap('Save',4); shot('reset-saved'); errs('app')
+# one fixed by the last version: has to be offered again, from the original
+sh(f"""adb shell 'run-as {P} sh -c "echo {{\\\\\\"turn\\\\\\":0,\\\\\\"angle\\\\\\":-4.0,\\\\\\"l\\\\\\":0.0,\\\\\\"t\\\\\\":0.0,\\\\\\"r\\\\\\":1.0,\\\\\\"b\\\\\\":1.0,\\\\\\"base\\\\\\":0}} > files/sources/f1.jpg.fix"'""")
+print('FIXFILE',adb(f"shell run-as {P} cat files/sources/f1.jpg.fix"))
+tap('Settings',4); tap('Check my photos',8)
+for _ in range(25):
+    time.sleep(5); t=texts()
+    if not any('Checking' in x for x in t): break
+shot('found'); print('FOUND',t)
+adb('shell input swipe 540 1700 540 600 500'); time.sleep(3); shot('found2'); adb('shell input swipe 540 1700 540 600 500'); time.sleep(3); shot('found3')
+n=[x for x in texts() if x.startswith('Not sure (')]; print('NOTSURE',n)
+if n: tap(n[0],3); shot('unsure'); tap('All',2)
+x=[v for v in texts() if v.strip().startswith('Fix ')]; print('BTN',x)
+if x: tap(x[0].strip(),8)
+shot('fixed'); print('AFTERFIX',texts()[:6]); back(); back(); time.sleep(2); shot('after')
+print('SAVED',adb(f"shell run-as {P} cat files/sources/f1.jpg.fix"))
+tap('Sample Slugger',4); adb('shell input swipe 540 1500 540 1200 400'); tap('Straighten or crop',4); shot('adjust')
+sh("adb shell input motionevent DOWN 160 500; adb shell input motionevent MOVE 200 520; adb shell input motionevent MOVE 300 600; adb shell input motionevent MOVE 330 640"); time.sleep(1); shot('dragging')
+sh("adb shell input motionevent UP 330 640"); time.sleep(1); tap('Result',4); shot('result'); tap('Corners',2); tap('Auto',10); shot('auto'); tap('Save',4); shot('saved'); errs('app')

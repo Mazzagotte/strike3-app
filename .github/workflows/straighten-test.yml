@@ -16,9 +16,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { cache-read-only: false }
-      - run: |
-          mkdir -p out; kotlinc -version; kotlinc app/src/main/java/dev/mazzagotte/strike3/render/CardFinder.kt Check.kt -include-runtime -d c.jar 2>&1 | grep -i error || true
-          java -jar c.jar | tee out/check.txt
+      - run: mkdir -p out
       - run: |
           chmod +x gradlew; ./gradlew assembleDebug --console=plain > build.txt 2>&1 || { grep -E "^e: |went wrong" -A3 build.txt | head -60; exit 1; }
       - run: |
