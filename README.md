@@ -16,6 +16,9 @@ shoot a card, drop it on the branded post template, log it, and share it to Inst
 **Spin Reel**
 - On a card page: makes a 1080x1920 video of the bars landing and the card spinning to its front, then its back. Saved to `Movies/Strike III` and played in the app first; then Instagram, Send (any app) or delete. No sound, so add music there. Code: `render/SpinReel.kt`.
 
+**Pack Rip**
+- Next to Spin Reel: the card is pulled from a Strike III foil pack, spins to its front, then its back. 1/1s get the gold pack. The last thing to land is the serial number, or AUTO / RELIC / ROOKIE if it isn't numbered. Code: `render/PackRip.kt`; pack art in `res/drawable-nodpi`.
+
 **Straight photos**
 - The holder's four corners are found and squared up like a scan (corrects the camera angle), then the card is turned upright: by the printed text first, then by the III tab. Code: `render/CardFinder.kt`, `render/PhotoFix.kt`.
 - Straighten or crop (card page): drag the corners, turn, Auto, see the result, Reset. The saved photo isn't changed; the adjustment sits beside it as `<photo>.fix`.
