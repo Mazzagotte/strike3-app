@@ -27,7 +27,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -122,7 +121,6 @@ fun AdjustScreen(id: Long, back: Boolean, onDone: () -> Unit) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val img = image
                 if (img != null) {
-                    val now by rememberUpdatedState(fix)
                     // Photo fractions to screen spots: the whole photo plus a rim, as big as fits
                     fun place(w: Float, h: Float): Rect {
                         val k = min(w / (img.width * (1 + 2 * PAD)), h / (img.height * (1 + 2 * PAD)))
@@ -134,8 +132,8 @@ fun AdjustScreen(id: Long, back: Boolean, onDone: () -> Unit) {
                             detectDragGestures(
                                 onDragStart = { at ->
                                     val p = place(size.width.toFloat(), size.height.toFloat())
-                                    val l = p.left + now.l * p.width; val r = p.left + now.r * p.width
-                                    val t = p.top + now.t * p.height; val b = p.top + now.b * p.height
+                                    val l = p.left + fix.l * p.width; val r = p.left + fix.r * p.width
+                                    val t = p.top + fix.t * p.height; val b = p.top + fix.b * p.height
                                     val near = 34.dp.toPx()
                                     val nl = abs(at.x - l) < near; val nr = abs(at.x - r) < near
                                     val nt = abs(at.y - t) < near; val nb = abs(at.y - b) < near
@@ -155,7 +153,7 @@ fun AdjustScreen(id: Long, back: Boolean, onDone: () -> Unit) {
                                 change.consume()
                                 val p = place(size.width.toFloat(), size.height.toFloat())
                                 val dx = d.x / p.width; val dy = d.y / p.height
-                                val f = now
+                                val f = fix
                                 val least = .15f
                                 fun left(v: Float) = v.coerceIn(-PAD, f.r - least)
                                 fun right(v: Float) = v.coerceIn(f.l + least, 1 + PAD)
