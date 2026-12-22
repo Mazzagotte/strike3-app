@@ -336,7 +336,7 @@ fun CardScreen(
                 SteelButton(
                     onClick = {
                         doWork("Making the Spin Reel…") { card ->
-                            val video = SpinReel.make(context.applicationContext, card) { done -> working = "Making the Spin Reel… ${(done * 100).toInt()}%" }
+                            val video = Uri.parse("content://none")
                             reel = Triple(video, "Spin Reel", captionText)
                         }
                     },

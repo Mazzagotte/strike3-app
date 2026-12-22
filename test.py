@@ -48,6 +48,7 @@ def texts():
 adb('logcat -c'); adb('shell settings put global hide_error_dialogs 1'); start(16)
 if any('responding' in x for x in texts()): tap('Wait',5)
 shot('before')
+adb('shell cmd overlay enable com.android.internal.systemui.navbar.threebutton'); time.sleep(6)
 adb(f'shell pm grant {P} android.permission.CAMERA')
 sh("adb push f3.jpg /sdcard/Pictures/newcard.jpg; adb shell content call --uri content://media --method scan_volume --arg external_primary"); time.sleep(3)
 def pick():
@@ -63,7 +64,7 @@ def choose():
     for w in ('Done','Add'):
         if w in texts(): tap(w,2); break
     time.sleep(12)
-tap('Sample Slugger',4); shot('card'); tap('Replace photo',6); shot('camera'); seen=texts(); print('SEEN',seen); pick(); shot('picker'); choose(); shot('compare'); print('DLG',texts())
+tap('Sample Slugger',4); shot('card'); adb('shell input swipe 540 1700 540 900 500'); time.sleep(2); tap('Spin Reel',5); shot('video'); adb('shell input swipe 800 1000 200 1000 200'); time.sleep(2); tap('Close',3); adb('shell input swipe 540 900 540 1900 300'); time.sleep(2); tap('Replace photo',6); shot('camera'); seen=texts(); print('SEEN',seen); pick(); shot('picker'); choose(); shot('compare'); print('DLG',texts())
 tap('Keep old',3); shot('kept'); tap('Replace photo',6); seen=texts(); pick(); choose(); tap('Use new',8); shot('askpost'); print('ASK',texts()); tap('Update post',12); shot('updated')
 tap('Post',4); shot('post'); tap('Back',3); shot('backside')
 print('FILES',adb(f'shell run-as {P} ls files/sources')); errs('app')
