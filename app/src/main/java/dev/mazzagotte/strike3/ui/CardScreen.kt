@@ -127,8 +127,8 @@ fun CardScreen(
     var confirmDelete by remember { mutableStateOf(false) }
     var working by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
-    /** A finished Spin Reel, being watched before it's shared */
-    var reel by remember { mutableStateOf<Uri?>(null) }
+    /** A finished Spin Reel and its caption, being watched before it's shared */
+    var reel by remember { mutableStateOf<Pair<Uri, String>?>(null) }
     var chooseFor by remember { mutableStateOf<Slot?>(null) }
     var pendingSlot by remember { mutableStateOf<Slot?>(null) }
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
@@ -300,7 +300,8 @@ fun CardScreen(
             SteelButton(
                 onClick = {
                     doWork("Making the Spin Reel…") { card ->
-                        reel = SpinReel.make(context.applicationContext, card) { done -> working = "Making the Spin Reel… ${(done * 100).toInt()}%" }
+                        val video = SpinReel.make(context.applicationContext, card) { done -> working = "Making the Spin Reel… ${(done * 100).toInt()}%" }
+                        reel = video to captionText
                     }
                 },
                 enabled = working == null && (c.sourcePath != null || c.postUri != null),
@@ -440,11 +441,11 @@ fun CardScreen(
         }
     }
 
-    reel?.let { video ->
+    reel?.let { (video, caption) ->
         ReelPreview(
             video,
-            onInstagram = { Media.shareVideo(context, video, captionText, instagram = true) },
-            onSend = { Media.shareVideo(context, video, captionText, instagram = false) },
+            onInstagram = { Media.shareVideo(context, video, caption, instagram = true) },
+            onSend = { Media.shareVideo(context, video, caption, instagram = false) },
             onDelete = {
                 runCatching { context.contentResolver.delete(video, null, null) }
                     .onFailure { message = "Couldn't delete the video." }
