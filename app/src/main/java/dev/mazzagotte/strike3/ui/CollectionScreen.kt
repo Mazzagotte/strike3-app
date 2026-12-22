@@ -1,5 +1,13 @@
 package dev.mazzagotte.strike3.ui
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.foundation.Image
@@ -38,7 +46,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.TrackChanges
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.ui.graphics.Color
 import dev.mazzagotte.strike3.util.CardSearch
 import androidx.compose.material3.AlertDialog
@@ -51,7 +58,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -136,16 +142,35 @@ fun CollectionScreen(
         bottomBar = { BottomBar(Tab.CARDS, onTab, onAdd) },
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
-            OutlinedTextField(
-                value = vm.query,
-                onValueChange = { vm.query = it },
-                placeholder = { Text("Search: judge 2024 auto /99…") },
-                leadingIcon = { Icon(Icons.Filled.Search, null) },
-                trailingIcon = {
-                    Row {
-                    if (vm.query.isNotEmpty()) IconButton(onClick = { vm.query = "" }) { Icon(Icons.Filled.Close, "Clear search") }
+            // One slim line, also with large phone text: the hint shortens instead of wrapping
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 46.dp)
+                    .background(Ink, RoundedCornerShape(10.dp))
+                    .border(1.dp, Color(0xFF343941), RoundedCornerShape(10.dp))
+                    .padding(start = 12.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Filled.Search, null, tint = Muted, modifier = Modifier.size(22.dp))
+                BasicTextField(
+                    value = vm.query,
+                    onValueChange = { vm.query = it },
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                    cursorBrush = SolidColor(Gold),
+                    modifier = Modifier.weight(1f).semantics { contentDescription = "Search cards" },
+                    decorationBox = { field ->
+                        Box(Modifier.padding(horizontal = 10.dp, vertical = 10.dp), contentAlignment = Alignment.CenterStart) {
+                            if (vm.query.isEmpty()) {
+                                Text("judge 2024 auto /99", color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            field()
+                        }
+                    },
+                )
+                CompositionLocalProvider(LocalContentColor provides Silver) {
+                    if (vm.query.isNotEmpty()) IconButton(onClick = { vm.query = "" }, Modifier.size(40.dp)) { Icon(Icons.Filled.Close, "Clear search") }
                     Box {
-                        IconButton(onClick = { sortMenu = true }) { Icon(Icons.AutoMirrored.Filled.Sort, "Sort") }
+                        IconButton(onClick = { sortMenu = true }, Modifier.size(40.dp)) { Icon(Icons.AutoMirrored.Filled.Sort, "Sort") }
                         DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
                             SortBy.entries.forEach { s ->
                                 DropdownMenuItem(
@@ -157,7 +182,7 @@ fun CollectionScreen(
                         }
                     }
                     Box {
-                        IconButton(onClick = { viewMenu = true }) { Icon(Icons.Filled.GridView, "View") }
+                        IconButton(onClick = { viewMenu = true }, Modifier.size(40.dp)) { Icon(Icons.Filled.GridView, "View") }
                         DropdownMenu(expanded = viewMenu, onDismissRequest = { viewMenu = false }) {
                             GridLayout.entries.forEach { l ->
                                 DropdownMenuItem(
@@ -179,15 +204,8 @@ fun CollectionScreen(
                             )
                         }
                     }
-                    }
-                },
-                shape = RoundedCornerShape(10.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = Ink, focusedContainerColor = Ink, unfocusedBorderColor = Color(0xFF343941),
-                ),
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            )
+                }
+            }
             FilterRow(vm, cards)
             SummaryLine(shown)
 
