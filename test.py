@@ -44,6 +44,19 @@ def texts():
     adb('shell uiautomator dump /sdcard/u.xml'); return [t for t in re.findall(r'text="([^"]+)"',adb('shell cat /sdcard/u.xml')) if t.strip()]
 
 adb('logcat -c'); start(16); shot('before')
+
+tap('Sample Slugger',4); adb('shell input swipe 540 1500 540 1200 400'); tap('Straighten or crop',4); shot('open')
+adb('shell input swipe 108 428 330 760 900'); time.sleep(1); shot('corner-tl')
+adb('shell input swipe 985 1680 800 1500 900'); time.sleep(1); shot('corner-br')
+adb('shell input swipe 560 1100 660 1000 700'); time.sleep(1); shot('move')
+tap('Turn right',2); shot('crop-turned'); tap('Turn left',2); tap('Save',4); shot('saved')
+tap('Straighten or crop',4); shot('reopened'); tap('Reset',2); tap('Save',4); shot('reset-saved'); errs('app')
+adb('logcat -d'); keep=[x for x in l.split('\n') if re.search(r'FATAL|AndroidRuntime|NoSuchMethod|ClassNotFound|NoClassDef|VerifyError|MlKit|mlkit|DynamiteModule|SQLite.*rror',x)]
+    open(f'out/{name}-log.txt','w').write('\n'.join(keep)[-40000:]); adb('logcat -c')
+def texts():
+    adb('shell uiautomator dump /sdcard/u.xml'); return [t for t in re.findall(r'text="([^"]+)"',adb('shell cat /sdcard/u.xml')) if t.strip()]
+
+adb('logcat -c'); start(16); shot('before')
 tap('Settings',4); tap('Check my photos',8); shot('checking')
 for _ in range(25):
     time.sleep(6); t=texts()
