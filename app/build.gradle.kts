@@ -31,12 +31,8 @@ android {
         debug {
             signingConfig = signingConfigs.getByName("debug")
         }
-        // The build that goes on the phone: R8 drops the code and resources the app never uses
-        // (most of it the icon pack), which also makes it run faster than the debug build.
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -50,12 +46,6 @@ android {
     }
     buildFeatures {
         compose = true
-    }
-    // Compress the code inside the APK, for a smaller download
-    packaging {
-        dex {
-            useLegacyPackaging = true
-        }
     }
 }
 

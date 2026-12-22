@@ -98,7 +98,7 @@ shoot a card, drop it on the branded post template, log it, and share it to Inst
 Every push to `main` builds the app on GitHub Actions:
 
 1. Open the repo's **Actions** tab › latest **Build APK** run.
-2. Download the **strike3-apk** artifact (a zip), unzip it, and install `app-release.apk` on the phone (R8 removes unused code, so it is much smaller than a debug build).
+2. Download the **strike3-apk** artifact (a zip), unzip it, and install `app-debug.apk` on the phone.
 
 All builds are signed with the same key (`keystore/strike3-debug.jks`), so new versions install over the old one and keep your data.
 
