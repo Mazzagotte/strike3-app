@@ -46,11 +46,11 @@ def texts():
 adb('logcat -c'); adb('shell settings put global hide_error_dialogs 1'); start(16)
 if any('responding' in x for x in texts()): tap('Wait',5)
 shot('before')
-adb(f'shell am start -n {P}/dev.mazzagotte.strike3.TestFrames')
-for _ in range(60):
-    time.sleep(4); d=sh(f"adb shell run-as {P} cat files/frames/done 2>/dev/null; true")
-    d=adb(f'shell run-as {P} cat files/frames/done')
-    if d and ('ok' in d or 'failed' in d): break
-print('FRAMESDONE',d)
-for i in range(18): sh(f"adb exec-out run-as {P} cat files/frames/{i:02d}.jpg > out/f{i:02d}.jpg")
-start(8); tap('Sample Slugger',4); adb('shell input swipe 540 1700 540 900 500'); time.sleep(2); shot('buttons'); print('TEXTS',texts()); errs('app')
+tap('Sample Slugger',4); adb('shell input swipe 540 1700 540 900 500'); time.sleep(2); shot('buttons'); print('TEXTS',texts())
+tap('Pack Rip',3); shot('making')
+t0=time.time()
+while time.time()-t0<420:
+    time.sleep(10); d=sh("timeout 20 adb shell ls -l /sdcard/Movies/Strike*III/ 2>&1 | tail -2; true"); d=subprocess.run("timeout 20 adb shell 'ls -l \"/sdcard/Movies/Strike III/\"'",shell=True,capture_output=True,text=True).stdout
+    if '.mp4' in d and 'pending' not in d: break
+print('VIDEO',d,round(time.time()-t0)); time.sleep(4); shot('preview')
+sh("timeout 60 adb pull '/sdcard/Movies/Strike III' out/vid; true"); errs('app')
