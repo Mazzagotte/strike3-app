@@ -15,7 +15,7 @@ class PostComposer(private val context: Context) {
 
     /** The card photo the post was made from (saved copy, or the gallery original as a fallback). */
     private fun source(card: Card): Bitmap? =
-        SourceStore.load(card.sourcePath)
+        SourceStore.loadForPost(card.sourcePath)
             ?: card.originalUri?.let { runCatching { PhotoTools.decode(context, Uri.parse(it)) }.getOrNull() }
 
     /** [height]: PostRenderer.H for a feed post, 1920 for a Story / Reel cover. */
@@ -34,8 +34,8 @@ class PostComposer(private val context: Context) {
 
     /** Carousel slide 2 (back + close-up). Null when neither photo has been added. */
     suspend fun slide2(card: Card): Bitmap? = withContext(Dispatchers.Default) {
-        val back = SourceStore.load(card.backPath)?.let { blend(it) }
-        val close = SourceStore.load(card.closeUpPath)?.let { blend(it) }
+        val back = SourceStore.loadForPost(card.backPath)?.let { blend(it) }
+        val close = SourceStore.loadForPost(card.closeUpPath)?.let { blend(it) }
         if (back == null && close == null) null
         else renderer.slide2(renderer.background(""), back, close)
     }

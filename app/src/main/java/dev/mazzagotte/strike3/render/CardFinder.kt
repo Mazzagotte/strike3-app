@@ -1,29 +1,20 @@
 package dev.mazzagotte.strike3.render
 
-import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.hypot
+import kotlin.math.atan2
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sin
 import kotlin.math.sqrt
-import kotlin.math.tan
 
 /**
- * Finds how a card in its holder sits in a photo: how far it's tilted, where the holder's edges are,
+ * Finds how a card in its holder sits in a photo: where the holder's four corners are,
  * and which side has the III tab. Plain math on pixels (no Android), so it can be tested anywhere.
  */
 object CardFinder {
-    /** Edges as fractions of the photo's width and height. */
-    data class Box(val l: Float, val t: Float, val r: Float, val b: Float)
-
     /** Three color planes, row by row. */
     class Small(val w: Int, val h: Int, val c: Array<FloatArray>) {
         fun gray() = FloatArray(w * h) { .299f * c[0][it] + .587f * c[1][it] + .114f * c[2][it] }
     }
-
-    private const val SIDE = 320
 
     /** Shrinks ARGB pixels so the long side is [side], averaging, so fine texture doesn't look like edges. */
     fun shrink(px: IntArray, w: Int, h: Int, side: Int): Small {
@@ -64,109 +55,129 @@ object CardFinder {
         return o
     }
 
-    private fun quantile(a: FloatArray, q: Float): Float {
-        if (a.isEmpty()) return 0f
-        val s = a.copyOf(); s.sort()
-        return s[((s.size - 1) * q).toInt()]
-    }
+    /** A line down one side of the photo: where it meets the top and bottom rows, and how much of it is really an edge. */
+    private class Line(val p0: Float, val p1: Float, val seen: Float, val far: Float)
 
     /**
-     * The turn in degrees (clockwise, within ±15) that levels the card, or 0 if nothing straight stands out.
-     * The holder, the card and its border all run the same two directions, so the angle where their
-     * edges line up best is the tilt.
+     * The four outer corners of the holder (top left, top right, bottom right, bottom left; x then y, as
+     * fractions of the photo). [score] says how well they fit; under [SURE], have a person look.
      */
-    fun tilt(px: IntArray, w: Int, h: Int): Float {
-        val s = shrink(px, w, h, SIDE)
-        val g = blur(s.gray(), s.w, s.h)
-        val gx = FloatArray(g.size); val gy = FloatArray(g.size); val m = FloatArray(g.size)
-        for (y in 1 until s.h - 1) for (x in 1 until s.w - 1) {
-            val i = y * s.w + x
-            gx[i] = ((g[i - s.w + 1] + 2 * g[i + 1] + g[i + s.w + 1]) - (g[i - s.w - 1] + 2 * g[i - 1] + g[i + s.w - 1])) / 4
-            gy[i] = ((g[i + s.w - 1] + 2 * g[i + s.w] + g[i + s.w + 1]) - (g[i - s.w - 1] + 2 * g[i - s.w] + g[i - s.w + 1])) / 4
-            m[i] = hypot(gx[i], gy[i])
-        }
-        val cut = max(6f, quantile(m, .8f))
-        val lim = tan(20 * PI / 180).toFloat()
-        // Points on near-vertical edges, then on near-horizontal ones: x, y, strength
-        val v = ArrayList<FloatArray>(); val hz = ArrayList<FloatArray>()
-        for (y in 0 until s.h) for (x in 0 until s.w) {
-            val i = y * s.w + x
-            if (m[i] <= cut) continue
-            val p = floatArrayOf(x - s.w / 2f, y - s.h / 2f, min(m[i], 40f))
-            if (abs(gy[i]) < lim * abs(gx[i])) v += p else if (abs(gx[i]) < lim * abs(gy[i])) hz += p
-        }
-        if (v.size + hz.size < 60) return 0f
-        val hist = DoubleArray(2 * SIDE + 2)
-        fun score(deg: Double): Double {
-            val c = cos(deg * PI / 180).toFloat(); val n = sin(deg * PI / 180).toFloat()
-            var total = 0.0
-            hist.fill(0.0)
-            for (p in v) hist[(p[0] * c - p[1] * n + SIDE).toInt()] += p[2].toDouble()
-            for (q in hist) total += q * q
-            hist.fill(0.0)
-            for (p in hz) hist[(p[0] * n + p[1] * c + SIDE).toInt()] += p[2].toDouble()
-            for (q in hist) total += q * q
-            return total
-        }
-        val coarse = (-30..30).map { it / 2.0 }
-        val scores = coarse.map { score(it) }
-        var best = coarse[scores.indices.maxByOrNull { scores[it] }!!]
-        val fine = (-5..5).map { best + it / 10.0 }
-        val fs = fine.map { score(it) }
-        best = fine[fs.indices.maxByOrNull { fs[it] }!!]
-        val sure = fs.max() / max(1.0, scores.sorted()[scores.size / 2])
-        return if (sure < 1.25 || abs(best) > 14.4) 0f else best.toFloat()
-    }
+    class Corners(val q: List<Float>, val score: Float)
+
+    const val SURE = 3.35f
 
     /**
-     * The holder's outer edges in a level photo. Where an edge can't be found, that side stays at the photo's
-     * own edge (0 or 1): better to keep some table than to cut the holder. Returns null if nothing was found.
+     * Finds the holder by tracing its four sides separately, because cards are photographed standing up and at an
+     * angle, so no two sides are parallel. For each side it collects the straight lines that follow an edge, then
+     * picks the four that are furthest out, clearest, and together shaped like a holder.
+     * Tuned on the 539 photos in the collection (Dec 2026).
      */
-    fun box(px: IntArray, w: Int, h: Int): Box? {
-        val s = shrink(px, w, h, SIDE)
+    fun corners(px: IntArray, w: Int, h: Int): Corners? {
+        val s = shrink(px, w, h, 360)
         val f = Array(3) { blur(s.c[it], s.w, s.h) }
-        fun edge(a: Int, b: Int) = max(abs(f[0][a] - f[0][b]), max(abs(f[1][a] - f[1][b]), abs(f[2][a] - f[2][b])))
-        // Rows run along the edge being looked for, columns across it
-        val across = Array(s.h) { y -> FloatArray(s.w - 2) { x -> edge(y * s.w + x + 2, y * s.w + x) } }
-        val down = Array(s.w) { x -> FloatArray(s.h - 2) { y -> edge((y + 2) * s.w + x, y * s.w + x) } }
-        val (l0, r0) = side(across, s.w)
-        val (t0, b0) = side(down, s.h)
-        var l = l0; var r = r0; var t = t0; var b = b0
-        if (r - l < .35f) { l = 0f; r = 1f }
-        if (b - t < .35f) { t = 0f; b = 1f }
-        // A card in a holder is about .56 to .86 as wide as it is tall. Otherwise a side was missed.
-        val bw = (r - l) * s.w; val bh = (b - t) * s.h
-        if (min(bw, bh) / max(bw, bh) !in .56f..(.86f)) return null
-        return Box(l, t, r, b)
+        val gw = s.w; val gh = s.h
+        val gx = FloatArray(gw * gh); val gy = FloatArray(gw * gh)
+        for (y in 0 until gh) for (x in 0 until gw) {
+            val i = y * gw + x
+            for (c in f) {
+                if (x in 1 until gw - 1) gx[i] = max(gx[i], abs(c[i + 1] - c[i - 1]))
+                if (y in 1 until gh - 1) gy[i] = max(gy[i], abs(c[i + gw] - c[i - gw]))
+            }
+        }
+        // Every side is searched as if it were the left one
+        val left = Grid(gw, gh) { x, y -> gx[y * gw + x] }
+        val right = Grid(gw, gh) { x, y -> gx[y * gw + gw - 1 - x] }
+        val top = Grid(gh, gw) { x, y -> gy[x * gw + y] }
+        val bottom = Grid(gh, gw) { x, y -> gy[(gh - 1 - x) * gw + y] }
+        val ls = lines(left); val rs = lines(right); val ts = lines(top); val bs = lines(bottom)
+        var best = -99f; var pick: Array<Line>? = null
+        for (l in ls) for (r in rs) for (t in ts) for (b in bs) {
+            val cw = gw - 1 - (r.p0 + r.p1) / 2 - (l.p0 + l.p1) / 2
+            val ch = gh - 1 - (b.p0 + b.p1) / 2 - (t.p0 + t.p1) / 2
+            if (cw <= 0 || ch <= 0) continue
+            val shape = min(cw, ch) / max(cw, ch)
+            val al = lean(l, gh); val ar = -lean(r, gh); val at = lean(t, gw); val ab = -lean(b, gw)
+            var c = l.seen - l.far + r.seen - r.far + t.seen - t.far + b.seen - b.far
+            // Graded slab, magnetic case, toploader
+            c -= min(off(shape, .605f, .012f) + .04f, min(off(shape, .665f, .022f), off(shape, .745f, .015f) + .14f))
+            c -= .05f * max(0f, abs(at - ab) - 3) + .04f * max(0f, abs(al - ar) - 7)
+            c -= .05f * max(0f, abs((al + ar) / 2 + (at + ab) / 2) - 2)
+            if (c > best) { best = c; pick = arrayOf(l, t, r, b) }
+        }
+        val (l, t, r, b) = pick ?: return null
+        val lx = refine(left, l); val rx = refine(right, r).let { floatArrayOf(gw - 1 - it[0], gw - 1 - it[1]) }
+        val ty = refine(top, t); val by = refine(bottom, b).let { floatArrayOf(gh - 1 - it[0], gh - 1 - it[1]) }
+        val q = ArrayList<Float>()
+        for ((v, z) in listOf(lx to ty, rx to ty, rx to by, lx to by)) {
+            val m = (v[1] - v[0]) / gh; val n = (z[1] - z[0]) / gw
+            val y = (z[0] + n * v[0]) / (1 - m * n)
+            q += (v[0] + m * y + .5f) / gw; q += (y + .5f) / gh
+        }
+        return Corners(q, best)
     }
 
-    private fun side(e: Array<FloatArray>, n: Int): Pair<Float, Float> {
-        val m = e[0].size - 1
-        val rows = e.size
-        val all = FloatArray(rows * m)
-        for (y in 0 until rows) for (x in 0 until m) all[y * m + x] = max(e[y][x], e[y][x + 1])
-        val strong = max(7f, 1.8f * quantile(all, .5f))
-        val s = FloatArray(m); val weak = FloatArray(m)
-        for (y in 0 until rows) for (x in 0 until m) {
-            val q = all[y * m + x]
-            if (q > strong) s[x] += 1f / rows
-            if (q > 3.2f) weak[x] += 1f / rows
+    private class Grid(val w: Int, val h: Int, at: (Int, Int) -> Float) {
+        val g = FloatArray(w * h) { at(it % w, it / w) }
+    }
+
+    private fun lean(l: Line, n: Int) = Math.toDegrees(atan2((l.p1 - l.p0).toDouble(), n.toDouble())).toFloat()
+    private fun off(v: Float, mid: Float, ok: Float) = 8 * max(0f, abs(v - mid) - ok)
+
+    /** The best few edge-following lines in the outer 30% of the left side. */
+    private fun lines(e: Grid): List<Line> {
+        val w = e.w; val h = e.h
+        val n = (.30f * w).toInt()
+        val far = .13f * h
+        val rows = IntArray(64) { ((.06f + .88f * it / 63) * h).toInt() }
+        // How strongly each spot counts: faint plastic edges count some, clear ones count fully. A pixel of slack.
+        val v = Array(64) { r ->
+            FloatArray(w) { x ->
+                var m = 0f
+                for (d in -1..1) if (x + d in 0 until w) m = max(m, e.g[rows[r] * w + x + d])
+                .35f * min(m / 9, 1f) + .65f * min(m / 20, 1f)
+            }
         }
-        var lo = s.indexOfFirst { it >= .33f }
-        var hi = s.indexOfLast { it >= .33f }
-        if (lo < 0 || lo == hi) return 0f to 1f
-        // Clear plastic can be faint: look further out for a weaker line that stands out from its neighbors
-        fun line(j: Int): Boolean {
-            if (weak[j] < .3f) return false
-            val near = ((max(0, j - 9) until max(0, j - 3)) + (min(m, j + 4) until min(m, j + 10))).map { weak[it] }
-            if (near.size < 4) return false
-            val sorted = near.sorted()
-            val mid = if (sorted.size % 2 == 1) sorted[sorted.size / 2] else (sorted[sorted.size / 2 - 1] + sorted[sorted.size / 2]) / 2
-            return weak[j] - mid >= .2f
+        val score = Array(n) { a ->
+            FloatArray(n) { b ->
+                if (abs(a - b) > far) 0f else {
+                    var sum = 0f
+                    for (r in 0 until 64) {
+                        val at = .06f + .88f * r / 63
+                        sum += v[r][(a * (1 - at) + b * at + .5f).toInt().coerceIn(0, w - 1)]
+                    }
+                    sum / 64
+                }
+            }
         }
-        (3..lo - 4).firstOrNull { line(it) }?.let { lo = it }
-        (hi + 4..m - 3).lastOrNull { line(it) }?.let { hi = it }
-        return (lo + .5f) / n to (hi + 2.5f) / n
+        val out = ArrayList<Line>()
+        repeat(9) {
+            var top = 0f; var ta = 0; var tb = 0
+            for (a in 0 until n) for (b in 0 until n) if (score[a][b] > top) { top = score[a][b]; ta = a; tb = b }
+            if (top < .3f) return out
+            out += Line(ta.toFloat(), tb.toFloat(), top, .9f * (ta + tb) / 2 / w)
+            for (a in 0 until n) for (b in 0 until n) {
+                if ((abs(a - ta) < 4 && abs(b - tb) < 4) || abs(a + b - ta - tb) < 6) score[a][b] = 0f
+            }
+        }
+        return out
+    }
+
+    /** Slides a line's ends by up to 3 pixels to sit right on the edge. */
+    private fun refine(e: Grid, l: Line): FloatArray {
+        var best = -1f; var p0 = l.p0; var p1 = l.p1
+        val y0 = (.05f * e.h).toInt(); val y1 = (.95f * e.h).toInt()
+        for (i in -6..6) for (j in -6..6) {
+            val a = l.p0 + i / 2f; val b = l.p1 + j / 2f
+            var sum = 0f; var y = y0
+            while (y < y1) {
+                val x = (a + (b - a) * y / e.h).coerceIn(0f, e.w - 1.01f)
+                val k = x.toInt(); val t = x - k
+                sum += min(e.g[y * e.w + k] * (1 - t) + e.g[y * e.w + k + 1] * t, 45f)
+                y += 2
+            }
+            if (sum > best) { best = sum; p0 = a; p1 = b }
+        }
+        return floatArrayOf(p0, p1)
     }
 
     /** Which side of the holder has the III tab: 0 top, 1 right, 2 bottom, 3 left, or null if none is clear. */

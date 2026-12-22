@@ -57,16 +57,14 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.math.abs
 
 /** One photo the app would change. */
-data class PhotoChange(val card: Card, val back: Boolean, val path: String, val before: Adjust, val after: Adjust, val on: Boolean = true) {
+data class PhotoChange(val card: Card, val back: Boolean, val path: String, val before: Adjust, val after: Adjust, val sure: Boolean, val on: Boolean = sure) {
     val key get() = "${card.id}$back"
     val why: String
         get() = listOfNotNull(
             when ((after.turn - before.turn + 360) % 360) { 90 -> "turn right"; 180 -> "flip"; 270 -> "turn left"; else -> null },
-            "level %.1f°".format(abs(after.angle)).takeIf { abs(after.angle) >= .3f },
-            "trim".takeIf { (after.r - after.l) * (after.b - after.t) < .95f },
+            "square up",
         ).joinToString(", ").replaceFirstChar { it.uppercase() }
 }
 
@@ -79,18 +77,21 @@ class FixPhotosViewModel(private val app: Application) : AndroidViewModel(app) {
     var finished by mutableStateOf(false); private set
     var saving by mutableStateOf(false); private set
     var result by mutableStateOf<String?>(null)
+
+    /** Show only the ones it wasn't sure about. */
+    var unsureOnly by mutableStateOf(false)
     private var job: Job? = null
 
-    /** Photos you've already adjusted yourself (or here) are left alone. */
+    /** Photos already squared up or adjusted are left alone; ones the first version only leveled get redone from the original. */
     fun start() {
         if (running || saving) return
-        changes.clear(); done = 0; total = 0; finished = false; result = null; running = true
+        changes.clear(); done = 0; total = 0; finished = false; result = null; unsureOnly = false; running = true
         job = viewModelScope.launch {
             try {
                 val cards = (app as Strike3App).repo.cards().first()
                 val jobs = withContext(Dispatchers.IO) {
                     cards.flatMap { c -> listOfNotNull(c.sourcePath?.let { Triple(c, false, it) }, c.backPath?.let { Triple(c, true, it) }) }
-                        .filter { SourceStore.adjustOf(it.third) == null }
+                        .filter { SourceStore.adjustOf(it.third).let { a -> a == null || a.old } }
                 }
                 total = jobs.size
                 for ((c, back, path) in jobs) {
@@ -98,8 +99,9 @@ class FixPhotosViewModel(private val app: Application) : AndroidViewModel(app) {
                         val raw = withContext(Dispatchers.IO) { SourceStore.loadRawScaled(path, 1400) }
                         if (raw != null) {
                             val before = currentAdjust(c, back)
-                            val after = PhotoFix.find(raw, c.printedWords()).copy(base = before.base)
-                            if (PhotoFix.worthIt(after, before.turn)) changes += PhotoChange(c, back, path, before, after)
+                            val found = PhotoFix.find(raw, c.printedWords())
+                            val after = found.adjust.copy(base = before.base)
+                            if (PhotoFix.worthIt(after, before, raw)) changes += PhotoChange(c, back, path, before, after, found.sure)
                         }
                     } catch (e: CancellationException) {
                         throw e
@@ -126,13 +128,13 @@ class FixPhotosViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun setAll(on: Boolean) {
-        for (i in changes.indices) changes[i] = changes[i].copy(on = on)
+        for (i in changes.indices) if (!unsureOnly || !changes[i].sure) changes[i] = changes[i].copy(on = on)
     }
 
     /** Drops ones you've since adjusted by hand. */
     fun refresh() {
         viewModelScope.launch {
-            val gone = withContext(Dispatchers.IO) { changes.toList().filter { SourceStore.adjustOf(it.path) != null }.map { it.key }.toSet() }
+            val gone = withContext(Dispatchers.IO) { changes.toList().filter { SourceStore.adjustOf(it.path)?.old == false }.map { it.key }.toSet() }
             if (gone.isNotEmpty() && !saving) changes.removeAll { it.key in gone }
         }
     }
@@ -187,6 +189,9 @@ fun FixPhotosScreen(vm: FixPhotosViewModel, onAdjust: (Long, Boolean) -> Unit, o
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             val picked = vm.changes.count { it.on }
+            val unsure = vm.changes.count { !it.sure }
+            if (unsure == 0 && vm.unsureOnly) vm.unsureOnly = false
+            val shown = if (vm.unsureOnly) vm.changes.filter { !it.sure } else vm.changes
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (vm.running) {
                     Text("Checking ${vm.done} of ${vm.total} photos. You can look through these while it works.", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -196,7 +201,12 @@ fun FixPhotosScreen(vm: FixPhotosViewModel, onAdjust: (Long, Boolean) -> Unit, o
                 if (vm.changes.isNotEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("$picked of ${vm.changes.size} picked", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        TextButton(onClick = { vm.setAll(picked < vm.changes.size) }) { Text(if (picked < vm.changes.size) "Pick all" else "Pick none") }
+                        val all = shown.all { it.on }
+                        TextButton(onClick = { vm.setAll(!all) }) { Text(if (all) "Pick none" else "Pick all") }
+                    }
+                    if (unsure > 0) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SlantChip(!vm.unsureOnly, { vm.unsureOnly = false }) { Text("All") }
+                        SlantChip(vm.unsureOnly, { vm.unsureOnly = true }) { Text("Not sure ($unsure)") }
                     }
                 }
             }
@@ -206,7 +216,7 @@ fun FixPhotosScreen(vm: FixPhotosViewModel, onAdjust: (Long, Boolean) -> Unit, o
                 }
             } else {
                 LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp, 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(vm.changes, key = { it.key }) { c -> ChangeRow(c, { vm.toggle(c) }, { onAdjust(c.card.id, c.back) }) }
+                    items(shown, key = { it.key }) { c -> ChangeRow(c, { vm.toggle(c) }, { onAdjust(c.card.id, c.back) }) }
                 }
             }
             if (vm.changes.isNotEmpty()) {
@@ -225,7 +235,10 @@ private fun ChangeRow(c: PhotoChange, onToggle: () -> Unit, onAdjust: () -> Unit
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(c.card.title + if (c.back) " (back)" else "", style = MaterialTheme.typography.titleSmall, maxLines = 1)
-                    Text(c.why, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        if (c.sure) c.why else "Not sure. Check the edges.", style = MaterialTheme.typography.bodySmall,
+                        color = if (c.sure) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFFF2C14E),
+                    )
                 }
                 TextButton(onClick = onAdjust) { Text("Adjust") }
                 Checkbox(checked = c.on, onCheckedChange = { onToggle() })

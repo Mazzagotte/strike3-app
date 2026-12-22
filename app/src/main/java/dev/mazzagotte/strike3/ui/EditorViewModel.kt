@@ -242,7 +242,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val app = getApplication<Application>()
                 val src = withContext(Dispatchers.IO) {
-                    SourceStore.load(card.sourcePath)
+                    SourceStore.loadForPost(card.sourcePath)
                         ?: card.originalUri?.let { PhotoTools.decode(app, Uri.parse(it)) }
                 } ?: error("the original photo isn't saved in the app")
                 val cut = withContext(Dispatchers.IO) { SourceStore.load(card.cutoutPath) }
