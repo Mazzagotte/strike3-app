@@ -102,6 +102,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.sp
 import dev.mazzagotte.strike3.data.Extras
 import dev.mazzagotte.strike3.render.SpinReel
+import dev.mazzagotte.strike3.render.PackRip
 import dev.mazzagotte.strike3.util.CardSearch
 import kotlinx.coroutines.withContext
 
@@ -130,8 +131,8 @@ fun CardScreen(
     var confirmDelete by remember { mutableStateOf(false) }
     var working by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
-    /** A finished Spin Reel and its caption, being watched before it's shared */
-    var reel by remember { mutableStateOf<Pair<Uri, String>?>(null) }
+    /** A finished video, its name and its caption, being watched before it's shared */
+    var reel by remember { mutableStateOf<Triple<Uri, String, String>?>(null) }
     var chooseFor by remember { mutableStateOf<Slot?>(null) }
     var pendingSlot by remember { mutableStateOf<Slot?>(null) }
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
@@ -300,18 +301,32 @@ fun CardScreen(
                 ) { Text("Share post") }
             }
 
-            SteelButton(
-                onClick = {
-                    doWork("Making the Spin Reel…") { card ->
-                        val video = SpinReel.make(context.applicationContext, card) { done -> working = "Making the Spin Reel… ${(done * 100).toInt()}%" }
-                        reel = video to captionText
-                    }
-                },
-                enabled = working == null && (c.sourcePath != null || c.postUri != null),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(Icons.Filled.Movie, contentDescription = null)
-                Text(if (working?.startsWith("Making the Spin") == true) "  $working" else "  Spin Reel")
+            val making = working?.takeIf { it.startsWith("Making the") }
+            if (making != null) {
+                SteelButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.Movie, contentDescription = null)
+                    Text("  $making")
+                }
+            } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                val ready = working == null && (c.sourcePath != null || c.postUri != null)
+                SteelButton(
+                    onClick = {
+                        doWork("Making the Spin Reel…") { card ->
+                            val video = SpinReel.make(context.applicationContext, card) { done -> working = "Making the Spin Reel… ${(done * 100).toInt()}%" }
+                            reel = Triple(video, "Spin Reel", captionText)
+                        }
+                    },
+                    enabled = ready, modifier = Modifier.weight(1f),
+                ) { Text("Spin Reel") }
+                SteelButton(
+                    onClick = {
+                        doWork("Making the Pack Rip…") { card ->
+                            val video = PackRip.make(context.applicationContext, card) { done -> working = "Making the Pack Rip… ${(done * 100).toInt()}%" }
+                            reel = Triple(video, "Pack Rip", captionText)
+                        }
+                    },
+                    enabled = ready, modifier = Modifier.weight(1f),
+                ) { Text("Pack Rip") }
             }
 
             Section("Caption") {
@@ -444,9 +459,9 @@ fun CardScreen(
         }
     }
 
-    reel?.let { (video, caption) ->
+    reel?.let { (video, title, caption) ->
         ReelPreview(
-            video,
+            video, title,
             onInstagram = { Media.shareVideo(context, video, caption, instagram = true) },
             onSend = { Media.shareVideo(context, video, caption, instagram = false) },
             onDelete = {

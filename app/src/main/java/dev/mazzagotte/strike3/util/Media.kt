@@ -26,7 +26,7 @@ object Media {
     /** White-background photos for selling or trading. */
     const val LISTINGS_DIR = "Pictures/Strike III Listings"
 
-    /** Spin Reels. */
+    /** Spin Reels and Pack Rips. */
     const val VIDEOS_DIR = "Movies/Strike III"
 
     fun stamp(): String = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
@@ -80,7 +80,7 @@ object Media {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         val ig = Intent(send).setPackage("com.instagram.android")
-        val target = if (instagram && ig.resolveActivity(context.packageManager) != null) ig else Intent.createChooser(send, "Send Spin Reel")
+        val target = if (instagram && ig.resolveActivity(context.packageManager) != null) ig else Intent.createChooser(send, "Send video")
         context.startActivity(target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 

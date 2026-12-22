@@ -42,15 +42,15 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
-/** Watch the Spin Reel before anyone else does. Nothing is shared until a button here is tapped. */
+/** Watch a Spin Reel or Pack Rip before anyone else does. Nothing is shared until a button here is tapped. */
 @Composable
-fun ReelPreview(video: Uri, onInstagram: () -> Unit, onSend: () -> Unit, onDelete: () -> Unit, onClose: () -> Unit) {
+fun ReelPreview(video: Uri, title: String, onInstagram: () -> Unit, onSend: () -> Unit, onDelete: () -> Unit, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         CompositionLocalProvider(LocalContentColor provides Color(0xFFF1F3F5)) {
             Column(Modifier.fillMaxSize().spotlight().systemBarsPadding().padding(bottom = 12.dp)) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close") }
-                    Text("Spin Reel", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).padding(start = 8.dp))
+                    Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).padding(start = 8.dp))
                     IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, "Delete this video") }
                 }
                 Box(Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {

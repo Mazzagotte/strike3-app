@@ -50,22 +50,22 @@ import kotlin.math.sin
  * spins to show the front, and again to show the back. No sound, so music can be added in Instagram.
  */
 object SpinReel {
-    private const val W = 1080
-    private const val H = 1920
-    private const val FPS = 30
+    internal const val W = 1080
+    internal const val H = 1920
+    internal const val FPS = 30
 
     // The card in its own coordinates, centered on 0,0 (same as the opening)
-    private const val HALF_W = 345f
-    private const val HALF_H = 430f
-    private const val PAD = 8f
+    internal const val HALF_W = 345f
+    internal const val HALF_H = 430f
+    internal const val PAD = 8f
     private const val SCALE = 1.08f
 
     private const val WORDS = 2.85f
     private const val SPIN = 4.1f
-    private const val TURN = 1.7f
+    internal const val TURN = 1.7f
     private const val HOLD = 2.3f
 
-    private val scene = BarsScene(
+    internal val scene = BarsScene(
         Moves(floatArrayOf(.6f, 1.2f, 2.2f), fly = .16f, frameFrom = 2.5f, frameTo = 3.2f, shine = 3.3f, gather = 1.45f),
     )
 
@@ -91,36 +91,18 @@ object SpinReel {
         }
     }
 
-    private fun photos(context: Context, card: Card): List<Bitmap> {
+    internal fun photos(context: Context, card: Card): List<Bitmap> {
         val turn = EditParams.fromJson(card.editParams).rotation
         val front = SourceStore.loadScaled(card.sourcePath, 1400)?.let { PhotoTools.rotate(it, turn) }
             ?: card.postUri?.let { Media.thumbnail(context, Uri.parse(it), 1400) }?.copy(Bitmap.Config.ARGB_8888, false)
         return listOfNotNull(front, SourceStore.loadScaled(card.backPath, 1400))
     }
 
-    private class Painter(context: Context, photos: List<Bitmap>) {
-        private val scope = CanvasDrawScope()
-        private val density = Density(1f)
-        private val bebas = ResourcesCompat.getFont(context, R.font.bebas_neue)
+    /** The card's faces (the bars, then its photos) and how it looks part way through a spin. */
+    internal class CardSpin(photos: List<Bitmap>) {
         private val faces: List<Bitmap> = listOf(face { bars() }) + photos.map { p -> face { photo(p) } }
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         private val matrix = Matrix()
-
-        fun draw(canvas: Canvas, t: Float, end: Float) {
-            scope.draw(density, LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(canvas), Size(W.toFloat(), H.toFloat())) {
-                with(scene) {
-                    scene(t, SCALE, Offset(W / 2f, 812f), hideCard = t >= SPIN) {
-                        if (t >= SPIN) {
-                            glow(Offset(82f, 0f), 620f, androidx.compose.ui.graphics.Color(0xFFFFBE46), .1f)
-                            drawIntoCanvas { spin(it.nativeCanvas, t) }
-                        }
-                        drawIntoCanvas { words(it.nativeCanvas, t) }
-                    }
-                }
-            }
-            val dark = maxOf(1f - seg(t, 0f, .2f), seg(t, end - .35f, end))
-            if (dark > 0f) canvas.drawColor(((dark * 255).toInt() shl 24) or 0x0A0B0D)
-        }
 
         // ---- Card faces, drawn once ----
 
@@ -164,15 +146,21 @@ object SpinReel {
 
         // ---- The spin ----
 
-        private fun spin(c: Canvas, t: Float) {
-            val n = ((t - SPIN) / (TURN + HOLD)).toInt().coerceAtMost(faces.size - 2)
-            val a = t - SPIN - n * (TURN + HOLD)
+        /** Spins that can be made: 0 goes from the bars to the front, 1 from the front to the back. */
+        val last get() = faces.size - 2
+
+        /** How far around the card is, [a] seconds into a spin. */
+        fun angle(a: Float): Float {
             // A small wind-up, one and a half fast turns, then a wobble as it settles
             val wind = -.2f * sin(PI.toFloat() / 2 * seg(a, 0f, .22f)) * (1f - seg(a, .22f, .4f))
             val turn = 1f - (1f - seg(a, .22f, 1.45f)).pow(3.4f)
             val late = a - 1.15f
             val wobble = if (late > 0f) .17f * sin(late * 6f) * exp(-late * 2f) * seg(late, 0f, .25f) else 0f
-            val angle = wind + 3f * PI.toFloat() * turn + wobble
+            return wind + 3f * PI.toFloat() * turn + wobble
+        }
+
+        /** Draws spin [n] at [angle], centered on 0,0. */
+        fun draw(c: Canvas, n: Int, angle: Float) {
             val half = (angle / PI.toFloat()).roundToInt()
             val ph = angle - half * PI.toFloat()
             val face = faces[if (half % 2 != 0) n + 1 else n]
@@ -214,6 +202,30 @@ object SpinReel {
                 c.drawRect(-520f, -600f, 520f, 600f, paint)
             }
             c.restoreToCount(layer)
+        }
+    }
+
+    private class Painter(context: Context, photos: List<Bitmap>) {
+        private val scope = CanvasDrawScope()
+        private val density = Density(1f)
+        private val bebas = ResourcesCompat.getFont(context, R.font.bebas_neue)
+        private val cards = CardSpin(photos)
+
+        fun draw(canvas: Canvas, t: Float, end: Float) {
+            scope.draw(density, LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(canvas), Size(W.toFloat(), H.toFloat())) {
+                with(scene) {
+                    scene(t, SCALE, Offset(W / 2f, 812f), hideCard = t >= SPIN) {
+                        if (t >= SPIN) {
+                            glow(Offset(82f, 0f), 620f, androidx.compose.ui.graphics.Color(0xFFFFBE46), .1f)
+                            val n = ((t - SPIN) / (TURN + HOLD)).toInt().coerceAtMost(cards.last)
+                            drawIntoCanvas { cards.draw(it.nativeCanvas, n, cards.angle(t - SPIN - n * (TURN + HOLD))) }
+                        }
+                        drawIntoCanvas { words(it.nativeCanvas, t) }
+                    }
+                }
+            }
+            val dark = maxOf(1f - seg(t, 0f, .2f), seg(t, end - .35f, end))
+            if (dark > 0f) canvas.drawColor(((dark * 255).toInt() shl 24) or 0x0A0B0D)
         }
 
         // ---- STRIKE III CARDS ----
@@ -283,13 +295,13 @@ object SpinReel {
         }
     }
 
-    private val GOLD = intArrayOf(0xFFF6D77A.toInt(), 0xFFD4A531.toInt(), 0xFFE9C25A.toInt(), 0xFF9C7416.toInt())
-    private val SILVER = intArrayOf(0xFFF4F6F8.toInt(), 0xFFB9BEC6.toInt(), 0xFFDDE1E6.toInt(), 0xFF8E949C.toInt())
-    private val STOPS = floatArrayOf(0f, .45f, .56f, 1f)
+    internal val GOLD = intArrayOf(0xFFF6D77A.toInt(), 0xFFD4A531.toInt(), 0xFFE9C25A.toInt(), 0xFF9C7416.toInt())
+    internal val SILVER = intArrayOf(0xFFF4F6F8.toInt(), 0xFFB9BEC6.toInt(), 0xFFDDE1E6.toInt(), 0xFF8E949C.toInt())
+    internal val STOPS = floatArrayOf(0f, .45f, .56f, 1f)
 
     // ---- Video file ----
 
-    private suspend fun encode(file: File, frames: Int, draw: suspend (Int, Canvas) -> Unit) {
+    internal suspend fun encode(file: File, frames: Int, draw: suspend (Int, Canvas) -> Unit) {
         val format = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, W, H).apply {
             setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
             setInteger(MediaFormat.KEY_BIT_RATE, 14_000_000)
